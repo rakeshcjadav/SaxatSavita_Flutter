@@ -694,6 +694,17 @@
             }
         }
     },
+    "reading_plan_read_kiran_range": "આજે કિરણ {from} થી {to} વાંચો.",
+    "@reading_plan_read_kiran_range": {
+        "placeholders": {
+            "from": {
+                "type": "int"
+            },
+            "to": {
+                "type": "int"
+            }
+        }
+    },
     "reading_plan_weekly_title": "અઠવાડિયાની સમીક્ષા",
     "reading_plan_week_successful": "ગયા અઠવાડિયે: {read} માંથી {target} કિરણ. અઠવાડિયું સફળ.",
     "@reading_plan_week_successful": {
@@ -722,6 +733,17 @@
         "placeholders": {
             "kirans": {
                 "type": "String"
+            }
+        }
+    },
+    "reading_plan_start_today_range": "આજે કિરણ {from} થી {to} સુધી શરૂ કરો.",
+    "@reading_plan_start_today_range": {
+        "placeholders": {
+            "from": {
+                "type": "int"
+            },
+            "to": {
+                "type": "int"
             }
         }
     },

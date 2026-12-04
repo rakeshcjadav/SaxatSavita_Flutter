@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
 import 'package:saxatsavita_flutter/models/inbox_notification.dart';
+import 'package:saxatsavita_flutter/services/notification_ids.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// Recent notifications shown by this app, newest first.
@@ -12,11 +13,16 @@ class NotificationInboxService {
   NotificationInboxService._();
 
   static const _prefsKey = 'notification_inbox_v1';
-  static const _maxItems = 50;
 
   final ValueNotifier<int> revision = ValueNotifier(0);
   final List<InboxNotification> _items = [];
   Future<void> _tail = Future<void>.value();
+
+  @visibleForTesting
+  void reset() {
+    _items.clear();
+    _tail = Future<void>.value();
+  }
 
   List<InboxNotification> get items => List.unmodifiable(_items);
   int get count => _items.length;
@@ -24,6 +30,22 @@ class NotificationInboxService {
   Future<void> ensureLoaded() {
     return _serialized(() async {
       await _load();
+      if (_dropExpired().isNotEmpty) {
+        await _save();
+        revision.value++;
+      }
+    });
+  }
+
+  /// Drops notifications older than a week and returns the ones removed.
+  Future<List<InboxNotification>> pruneExpired() {
+    return _serialized(() async {
+      await _load();
+      final expired = _dropExpired();
+      if (expired.isEmpty) return expired;
+      await _save();
+      revision.value++;
+      return expired;
     });
   }
 
@@ -38,6 +60,7 @@ class NotificationInboxService {
     required String body,
     String? payload,
     bool fromActiveTray = false,
+    DateTime? receivedAt,
   }) {
     return _serialized(() async {
       final titleText = title.trim();
@@ -45,8 +68,8 @@ class NotificationInboxService {
       if (titleText.isEmpty && bodyText.isEmpty) return;
 
       await _load();
-      final receivedAt = DateTime.now();
-      final id = _idFor(systemId, titleText, bodyText, receivedAt);
+      final shownAt = receivedAt ?? DateTime.now();
+      final id = _idFor(systemId, titleText, bodyText, shownAt);
       if (_items.any((item) => item.id == id)) return;
       if (fromActiveTray &&
           _items.any(
@@ -67,12 +90,10 @@ class NotificationInboxService {
           title: titleText,
           body: bodyText,
           payload: payload,
-          receivedAt: receivedAt,
+          receivedAt: shownAt,
         ),
       );
-      if (_items.length > _maxItems) {
-        _items.removeRange(_maxItems, _items.length);
-      }
+      _dropExpired();
       await _save();
       revision.value++;
     });
@@ -89,10 +110,25 @@ class NotificationInboxService {
     });
   }
 
-  Future<void> _serialized(Future<void> Function() action) {
+  Future<T> _serialized<T>(Future<T> Function() action) {
     final run = _tail.then((_) => action());
     _tail = run.then((_) {}, onError: (Object _, StackTrace _) {});
     return run;
+  }
+
+  List<InboxNotification> _dropExpired([DateTime? now]) {
+    final clock = now ?? DateTime.now();
+    final expired =
+        _items
+            .where(
+              (item) => !notificationIsFromLastWeek(item.receivedAt, clock),
+            )
+            .toList();
+    if (expired.isEmpty) return expired;
+    _items.removeWhere(
+      (item) => !notificationIsFromLastWeek(item.receivedAt, clock),
+    );
+    return expired;
   }
 
   Future<void> _load() async {

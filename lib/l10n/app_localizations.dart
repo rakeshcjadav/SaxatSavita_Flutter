@@ -2180,6 +2180,12 @@ abstract class AppLocalizations {
   /// **'Today read kirans {kirans}.'**
   String reading_plan_read_kirans(String kirans);
 
+  /// No description provided for @reading_plan_read_kiran_range.
+  ///
+  /// In en, this message translates to:
+  /// **'Today read kirans from {from} to {to}.'**
+  String reading_plan_read_kiran_range(int from, int to);
+
   /// No description provided for @reading_plan_weekly_title.
   ///
   /// In en, this message translates to:
@@ -2203,6 +2209,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Today start with kiran {kirans}.'**
   String reading_plan_start_today(String kirans);
+
+  /// No description provided for @reading_plan_start_today_range.
+  ///
+  /// In en, this message translates to:
+  /// **'Today start with kirans from {from} to {to}.'**
+  String reading_plan_start_today_range(int from, int to);
 
   /// No description provided for @reading_plan_weeks.
   ///

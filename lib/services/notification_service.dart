@@ -8,9 +8,11 @@ import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_timezone/flutter_timezone.dart';
 import 'package:saxatsavita_flutter/firebase_options.dart';
 import 'package:saxatsavita_flutter/helpers/open_kiran.dart';
+import 'package:saxatsavita_flutter/helpers/reading_plan_schedule.dart';
 import 'package:saxatsavita_flutter/l10n/app_localizations.dart';
 import 'package:saxatsavita_flutter/models/reading_plan_model.dart';
 import 'package:saxatsavita_flutter/services/navigationservice.dart';
+import 'package:saxatsavita_flutter/services/notification_ids.dart';
 import 'package:saxatsavita_flutter/services/notification_inbox_service.dart';
 import 'package:saxatsavita_flutter/services/daily_quiz_service.dart';
 import 'package:timezone/timezone.dart' as tz;
@@ -165,12 +167,10 @@ class NotificationService {
   static const String _goalAchievedChannelId = 'goal_achieved';
   static const String _motivationChannelId = 'motivation';
   static const String _dailyQuizChannelId = 'daily_quiz';
-  static const int dailyQuizNotificationId = 7001;
+  static const int dailyQuizNotificationId = legacyDailyQuizNotificationId;
   static const String dailyQuizPayload = 'daily_quiz';
-  static const int readingPlanReminderIdBase = 72100;
-  static const int readingPlanHorizonDays = 14;
-  static const int readingPlanMaxReminders = 6;
-  static const int readingPlanWeeklyReviewId = 73001;
+  static const int readingPlanReminderIdBase = legacyReadingPlanReminderIdBase;
+  static const int readingPlanWeeklyReviewId = legacyReadingPlanWeeklyReviewId;
   static const String readingPlanPayload = 'reading_plan';
 
   /// First kiran still due today. Registered by [ReadingPlanService].
@@ -272,6 +272,7 @@ class NotificationService {
       await _initializeFirebaseMessaging();
       _isInitialized = true;
       await _syncInboxFromActive();
+      await _retireNotificationsOlderThanAWeek();
       debugPrint('✅ Notification service initialized successfully');
     } catch (e, stackTrace) {
       _initFuture = null;
@@ -440,16 +441,19 @@ class NotificationService {
     return true;
   }
 
-  int _readingPlanReminderId(int dayOffset, int reminderIndex) =>
+  int _legacyReadingPlanReminderId(int dayOffset, int reminderIndex) =>
       readingPlanReminderIdBase +
       dayOffset * readingPlanMaxReminders +
       reminderIndex;
 
   /// Schedule the next 14 daily reminders, each naming that day's kirans,
   /// plus the Monday review of the week that just ended.
+  ///
+  /// Already delivered reminders stay in the shade for a week.
   Future<void> scheduleReadingPlanReminders(ReadingPlan plan) async {
     if (!_isInitialized) await initialize();
-    await cancelSequentialReadingPlanReminders();
+    await _cancelPendingReadingPlanReminders();
+    await _cancelLegacyReadingPlanIds();
     await cancelReadingPlanRemindersForPlan(plan);
 
     if (!plan.isActive || !plan.hasStartKiran) return;
@@ -480,7 +484,7 @@ class NotificationService {
             if (!scheduledDate.isAfter(now)) continue;
 
             await _flutterLocalNotificationsPlugin.zonedSchedule(
-              id: _readingPlanReminderId(offset, index),
+              id: readingPlanReminderIdFor(day, index),
               title: l10n.reading_plan_notification_title,
               body: _dailyReminderBody(l10n, assignment.remaining),
               scheduledDate: scheduledDate,
@@ -493,6 +497,7 @@ class NotificationService {
       }
 
       await _scheduleWeeklyReview(plan, l10n, now);
+      await _retireNotificationsOlderThanAWeek();
       debugPrint('✅ Scheduled kiran reminders for plan: ${plan.title}');
     } catch (e) {
       debugPrint('❌ Error scheduling reminders: $e');
@@ -531,11 +536,11 @@ class NotificationService {
     } else if (monday.remaining.isEmpty) {
       followUp = l10n.no_kirans_due_today;
     } else {
-      followUp = l10n.reading_plan_start_today(monday.remaining.join(', '));
+      followUp = _startTodayBody(l10n, monday.remaining);
     }
 
     await _flutterLocalNotificationsPlugin.zonedSchedule(
-      id: readingPlanWeeklyReviewId,
+      id: readingPlanWeeklyReviewIdFor(reviewAt),
       title: l10n.reading_plan_weekly_title,
       body: '$summary $followUp',
       scheduledDate: reviewAt,
@@ -580,10 +585,22 @@ class NotificationService {
   }
 
   String _dailyReminderBody(AppLocalizations l10n, List<int> kirans) {
+    final range = readingPlanKiranRange(kirans);
+    if (range != null) {
+      return l10n.reading_plan_read_kiran_range(range.from, range.to);
+    }
     if (kirans.length == 1) {
       return l10n.reading_plan_read_kiran(kirans.first);
     }
     return l10n.reading_plan_read_kirans(kirans.join(', '));
+  }
+
+  String _startTodayBody(AppLocalizations l10n, List<int> kirans) {
+    final range = readingPlanKiranRange(kirans);
+    if (range != null) {
+      return l10n.reading_plan_start_today_range(range.from, range.to);
+    }
+    return l10n.reading_plan_start_today(kirans.join(', '));
   }
 
   NotificationDetails _readingPlanNotificationDetails(AppLocalizations l10n) {
@@ -636,7 +653,8 @@ class NotificationService {
     if (!_isInitialized) await initialize();
     if (!plan.hasStartKiran) return;
     final l10n = _readingPlanLocalizations();
-    final assignment = plan.assignmentOn(DateTime.now());
+    final today = DateTime.now();
+    final assignment = plan.assignmentOn(today);
     final body =
         assignment.planComplete && assignment.remaining.isEmpty
             ? l10n.reading_plan_complete_body
@@ -644,14 +662,14 @@ class NotificationService {
             ? l10n.no_kirans_due_today
             : _dailyReminderBody(l10n, assignment.remaining);
     await _flutterLocalNotificationsPlugin.show(
-      id: readingPlanReminderIdBase - 1,
+      id: shownReadingPlanNotificationIdFor(today),
       title: l10n.reading_plan_notification_title,
       body: body,
       notificationDetails: _readingPlanNotificationDetails(l10n),
       payload: readingPlanPayload,
     );
     await _rememberNotification(
-      id: readingPlanReminderIdBase - 1,
+      id: shownReadingPlanNotificationIdFor(today),
       title: l10n.reading_plan_notification_title,
       body: body,
       payload: readingPlanPayload,
@@ -815,67 +833,90 @@ class NotificationService {
     }
   }
 
-  /// Schedule the daily quiz local reminder at the user's chosen time.
+  /// Schedule one daily-quiz reminder per upcoming day.
+  ///
+  /// Each day has its own id, so a reminder that already fired stays in the
+  /// shade until it is older than a week.
   Future<void> scheduleDailyQuizReminder({
     required int hour,
     required int minute,
   }) async {
     if (kIsWeb) return;
     if (!_isInitialized) await initialize();
-    await cancelDailyQuizReminder();
+    await _cancelPendingWhere(_isDailyQuizPayload);
+    await _flutterLocalNotificationsPlugin.cancel(id: dailyQuizNotificationId);
 
-    final now = DateTime.now();
-    var scheduledLocal = DateTime(now.year, now.month, now.day, hour, minute);
-    var scheduledDate = tz.TZDateTime.from(scheduledLocal, tz.local);
-    if (scheduledDate.isBefore(tz.TZDateTime.now(tz.local))) {
-      scheduledLocal = scheduledLocal.add(const Duration(days: 1));
-      scheduledDate = tz.TZDateTime.from(scheduledLocal, tz.local);
+    final now = tz.TZDateTime.now(tz.local);
+    final today = DateTime(now.year, now.month, now.day);
+    final title = _dailyQuizTitle();
+    final body = _dailyQuizBody();
+    final details = NotificationDetails(
+      android: AndroidNotificationDetails(
+        _dailyQuizChannelId,
+        'Daily Quiz',
+        channelDescription: 'Daily quiz reminder',
+        importance: Importance.high,
+        priority: Priority.high,
+        icon: 'notifications_24dp_fill',
+        playSound: true,
+        enableVibration: true,
+        enableLights: true,
+        ledColor: Colors.deepOrange,
+        ledOnMs: 500,
+        ledOffMs: 500,
+      ),
+      iOS: const DarwinNotificationDetails(
+        presentAlert: true,
+        presentBadge: true,
+        presentSound: true,
+      ),
+    );
+
+    for (var offset = 0; offset < readingPlanHorizonDays; offset++) {
+      final day = today.add(Duration(days: offset));
+      final scheduledDate = tz.TZDateTime(
+        tz.local,
+        day.year,
+        day.month,
+        day.day,
+        hour,
+        minute,
+      );
+      if (!scheduledDate.isAfter(now)) continue;
+      await _flutterLocalNotificationsPlugin.zonedSchedule(
+        id: dailyQuizNotificationIdFor(day),
+        title: title,
+        body: body,
+        scheduledDate: scheduledDate,
+        notificationDetails: details,
+        androidScheduleMode: AndroidScheduleMode.exactAllowWhileIdle,
+        payload: dailyQuizPayload,
+      );
     }
+    await _retireNotificationsOlderThanAWeek();
+  }
 
-    String title = 'Today\'s teaching is ready';
-    String body = 'Five teachings from Sakshat Savita — take today\'s quiz.';
+  String _dailyQuizTitle() {
     final context = NavigationService.navigatorKey.currentContext;
     if (context != null && context.mounted) {
       final l10n = AppLocalizations.of(context);
-      if (l10n != null) {
-        title = l10n.daily_quiz_notification_title;
-        body = l10n.daily_quiz_notification_body;
-      }
+      if (l10n != null) return l10n.daily_quiz_notification_title;
     }
+    return 'Today\'s teaching is ready';
+  }
 
-    await _flutterLocalNotificationsPlugin.zonedSchedule(
-      id: dailyQuizNotificationId,
-      title: title,
-      body: body,
-      scheduledDate: scheduledDate,
-      notificationDetails: NotificationDetails(
-        android: AndroidNotificationDetails(
-          _dailyQuizChannelId,
-          'Daily Quiz',
-          channelDescription: 'Daily quiz reminder',
-          importance: Importance.high,
-          priority: Priority.high,
-          icon: 'notifications_24dp_fill',
-          playSound: true,
-          enableVibration: true,
-          enableLights: true,
-          ledColor: Colors.deepOrange,
-          ledOnMs: 500,
-          ledOffMs: 500,
-        ),
-        iOS: const DarwinNotificationDetails(
-          presentAlert: true,
-          presentBadge: true,
-          presentSound: true,
-        ),
-      ),
-      androidScheduleMode: AndroidScheduleMode.exactAllowWhileIdle,
-      matchDateTimeComponents: DateTimeComponents.time,
-      payload: dailyQuizPayload,
-    );
+  String _dailyQuizBody() {
+    final context = NavigationService.navigatorKey.currentContext;
+    if (context != null && context.mounted) {
+      final l10n = AppLocalizations.of(context);
+      if (l10n != null) return l10n.daily_quiz_notification_body;
+    }
+    return 'Five teachings from Sakshat Savita — take today\'s quiz.';
   }
 
   Future<void> cancelDailyQuizReminder() async {
+    if (!_isInitialized) await initialize();
+    await _cancelPendingWhere(_isDailyQuizPayload);
     await _flutterLocalNotificationsPlugin.cancel(id: dailyQuizNotificationId);
   }
 
@@ -903,16 +944,76 @@ class NotificationService {
 
   Future<void> cancelSequentialReadingPlanReminders() async {
     if (!_isInitialized) await initialize();
+    await _cancelPendingReadingPlanReminders();
+    await _cancelLegacyReadingPlanIds();
+  }
+
+  Future<void> _cancelPendingReadingPlanReminders() async {
+    await _cancelPendingWhere(_isReadingPlanPayload);
+  }
+
+  Future<void> _cancelLegacyReadingPlanIds() async {
     for (var day = 0; day < readingPlanHorizonDays; day++) {
       for (var index = 0; index < readingPlanMaxReminders; index++) {
         await _flutterLocalNotificationsPlugin.cancel(
-          id: _readingPlanReminderId(day, index),
+          id: _legacyReadingPlanReminderId(day, index),
         );
       }
     }
     await _flutterLocalNotificationsPlugin.cancel(
       id: readingPlanWeeklyReviewId,
     );
+  }
+
+  Future<void> _cancelPendingWhere(bool Function(String? payload) test) async {
+    final pending =
+        await _flutterLocalNotificationsPlugin.pendingNotificationRequests();
+    for (final request in pending) {
+      if (!test(request.payload)) continue;
+      await _flutterLocalNotificationsPlugin.cancel(id: request.id);
+    }
+  }
+
+  bool _isDailyQuizPayload(String? payload) {
+    return payload == dailyQuizPayload ||
+        (payload?.startsWith('daily_quiz') ?? false);
+  }
+
+  bool _isReadingPlanPayload(String? payload) {
+    return payload == readingPlanPayload ||
+        (payload?.startsWith('reading_reminder') ?? false);
+  }
+
+  Future<void> _retireNotificationsOlderThanAWeek() async {
+    if (kIsWeb || !_localPluginReady) return;
+    try {
+      final expired = await NotificationInboxService().pruneExpired();
+      for (final item in expired) {
+        if (item.systemId == null) continue;
+        await _flutterLocalNotificationsPlugin.cancel(
+          id: item.systemId!,
+          tag: item.tag,
+        );
+      }
+      for (final day in notificationDaysPastTrayRetention(DateTime.now())) {
+        await _flutterLocalNotificationsPlugin.cancel(
+          id: dailyQuizNotificationIdFor(day),
+        );
+        await _flutterLocalNotificationsPlugin.cancel(
+          id: readingPlanWeeklyReviewIdFor(day),
+        );
+        await _flutterLocalNotificationsPlugin.cancel(
+          id: shownReadingPlanNotificationIdFor(day),
+        );
+        for (var index = 0; index < readingPlanMaxReminders; index++) {
+          await _flutterLocalNotificationsPlugin.cancel(
+            id: readingPlanReminderIdFor(day, index),
+          );
+        }
+      }
+    } catch (e) {
+      debugPrint('Retiring old notifications failed: $e');
+    }
   }
 
   /// Cancel the older repeating reminder ids for a specific reading plan.

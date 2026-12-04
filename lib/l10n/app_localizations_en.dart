@@ -1168,6 +1168,11 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String reading_plan_read_kiran_range(int from, int to) {
+    return 'Today read kirans from $from to $to.';
+  }
+
+  @override
   String get reading_plan_weekly_title => 'Weekly reading review';
 
   @override
@@ -1183,6 +1188,11 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String reading_plan_start_today(String kirans) {
     return 'Today start with kiran $kirans.';
+  }
+
+  @override
+  String reading_plan_start_today_range(int from, int to) {
+    return 'Today start with kirans from $from to $to.';
   }
 
   @override

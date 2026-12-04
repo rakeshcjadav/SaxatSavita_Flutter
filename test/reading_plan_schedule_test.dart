@@ -137,4 +137,9 @@ void main() {
     expect(next.goalMet, isTrue);
     expect(last.nextUnfinishedOn(DateTime(2026, 1, 6)), isNull);
   });
+
+  test('more than four pending kirans collapse to a range', () {
+    expect(readingPlanKiranRange([1, 2, 3, 4]), isNull);
+    expect(readingPlanKiranRange([12, 8, 9, 10, 11]), (from: 8, to: 12));
+  });
 }

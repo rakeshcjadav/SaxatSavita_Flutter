@@ -1172,6 +1172,11 @@ class AppLocalizationsGu extends AppLocalizations {
   }
 
   @override
+  String reading_plan_read_kiran_range(int from, int to) {
+    return 'આજે કિરણ $from થી $to વાંચો.';
+  }
+
+  @override
   String get reading_plan_weekly_title => 'અઠવાડિયાની સમીક્ષા';
 
   @override
@@ -1187,6 +1192,11 @@ class AppLocalizationsGu extends AppLocalizations {
   @override
   String reading_plan_start_today(String kirans) {
     return 'આજે કિરણ $kirans થી શરૂ કરો.';
+  }
+
+  @override
+  String reading_plan_start_today_range(int from, int to) {
+    return 'આજે કિરણ $from થી $to સુધી શરૂ કરો.';
   }
 
   @override

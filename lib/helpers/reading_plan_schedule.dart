@@ -219,6 +219,15 @@ class ReadingPlanSchedule {
   }
 }
 
+const readingPlanListedKiranLimit = 4;
+
+/// Lists up to four kirans. A longer pending set is the first and last number.
+({int from, int to})? readingPlanKiranRange(List<int> kirans) {
+  if (kirans.length <= readingPlanListedKiranLimit) return null;
+  final ordered = List<int>.from(kirans)..sort();
+  return (from: ordered.first, to: ordered.last);
+}
+
 class DayAssignment {
   const DayAssignment({
     required this.date,

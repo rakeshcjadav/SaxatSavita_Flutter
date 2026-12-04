@@ -696,6 +696,17 @@
             }
         }
     },
+    "reading_plan_read_kiran_range": "Today read kirans from {from} to {to}.",
+    "@reading_plan_read_kiran_range": {
+        "placeholders": {
+            "from": {
+                "type": "int"
+            },
+            "to": {
+                "type": "int"
+            }
+        }
+    },
     "reading_plan_weekly_title": "Weekly reading review",
     "reading_plan_week_successful": "Last week: {read} of {target} kirans. Week successful.",
     "@reading_plan_week_successful": {
@@ -724,6 +735,17 @@
         "placeholders": {
             "kirans": {
                 "type": "String"
+            }
+        }
+    },
+    "reading_plan_start_today_range": "Today start with kirans from {from} to {to}.",
+    "@reading_plan_start_today_range": {
+        "placeholders": {
+            "from": {
+                "type": "int"
+            },
+            "to": {
+                "type": "int"
             }
         }
     },
