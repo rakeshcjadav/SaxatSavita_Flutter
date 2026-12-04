@@ -7,7 +7,7 @@
 [![Flutter](https://img.shields.io/badge/Flutter-3.7.2+-blue.svg)](https://flutter.dev)
 [![Firebase](https://img.shields.io/badge/Firebase-Enabled-orange.svg)](https://firebase.google.com)
 [![License](https://img.shields.io/badge/License-Private-red.svg)]()
-[![Version](https://img.shields.io/badge/Version-2.55.0-green.svg)]()
+[![Version](https://img.shields.io/badge/Version-2.56.0-green.svg)]()
 
 ## 🌟 પરિચય
 
@@ -224,7 +224,10 @@ flutter build ios --release
 
 ## 🔄 આવૃત્તિ ઇતિહાસ
 
-### આવૃત્તિ ૨.૫૫.૦ (હાલની)
+### આવૃત્તિ ૨.૫૬.૦ (હાલની)
+- **Firestore**: સાઇન ઇન પછી સાચવેલી કિરણ પ્રગતિ અને પ્રશ્નો ફરી વપરાય, અને ફક્ત બદલાયેલી પ્રગતિ ડાઉનલોડ થાય
+
+### આવૃત્તિ ૨.૫૫.૦
 - **દૈનિક પ્રશ્નો**: ડિસેમ્બર ૨૦૨૬ના દરેક દિવસનો પ્રશ્ન સમૂહ
 - **હોમ**: ઘંટડી, માહિતી અને સેટિંગ્સ ઍપ બારમાં કનેક્શનની બાજુમાં
 

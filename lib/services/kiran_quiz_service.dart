@@ -42,11 +42,9 @@ class KiranQuizService {
   Future<KiranQuiz?> quizFor(int part, int kiranIndex) async {
     if (!RemoteConfigService().enableQuiz) return null;
     await _ensureBank();
-    final remote = await _fetchQuizFromFirestore(part, kiranIndex);
-    if (remote != null) return remote;
     final cached = _bank?[docId(part, kiranIndex)];
-    if (cached == null || cached.questions.isEmpty) return null;
-    return cached;
+    if (cached != null && cached.questions.isNotEmpty) return cached;
+    return _fetchQuizFromFirestore(part, kiranIndex);
   }
 
   Future<bool> hasQuiz(int part, int kiranIndex) async {

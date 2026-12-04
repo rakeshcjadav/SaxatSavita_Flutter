@@ -12,6 +12,7 @@ import 'package:saxatsavita_flutter/models/reading_plan_model.dart';
 import 'package:saxatsavita_flutter/models/kiran_quiz_model.dart';
 import 'package:saxatsavita_flutter/models/daily_quiz_model.dart';
 import 'package:saxatsavita_flutter/models/daily_quiz_leaderboard_model.dart';
+import 'package:saxatsavita_flutter/services/kiranuser_service.dart';
 import 'package:saxatsavita_flutter/services/user_profile_service.dart';
 import 'package:saxatsavita_flutter/services/reading_event_service.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -251,13 +252,41 @@ class FirebaseSyncServiceMobile implements FirebaseSyncServiceBase {
     }
 
     try {
-      debugPrint('Loading KiranUserInfo from Firebase...');
-      final snapshot = await userDoc!.collection('kiranUserInfo').get();
+      final uid = currentUserId ?? '';
+      final cursor = await KiranUserService().syncCursor(uid);
+      debugPrint(
+        cursor == null
+            ? 'Loading KiranUserInfo from Firebase...'
+            : 'Loading KiranUserInfo changes since $cursor...',
+      );
+      Query<Map<String, dynamic>> query = userDoc!.collection('kiranUserInfo');
+      if (cursor != null) {
+        query = query.where(
+          'lastUpdated',
+          isGreaterThan: Timestamp.fromMillisecondsSinceEpoch(cursor),
+        );
+      }
+      final snapshot = await query.get();
+      var latest = cursor ?? 0;
+      for (final doc in snapshot.docs) {
+        final updated = doc.data()['lastUpdated'];
+        if (updated is Timestamp && updated.millisecondsSinceEpoch > latest) {
+          latest = updated.millisecondsSinceEpoch;
+        }
+      }
+      final nextCursor =
+          snapshot.docs.isEmpty
+              ? (cursor ?? DateTime.now().millisecondsSinceEpoch)
+              : (latest > 0 ? latest : DateTime.now().millisecondsSinceEpoch);
+      KiranUserService().stageSyncCursor(
+        cursor == null || snapshot.docs.isNotEmpty ? nextCursor : null,
+      );
       return snapshot.docs
           .map((doc) => KiranUserInfo.fromJson(doc.data()))
           .toList();
     } catch (e) {
       debugPrint('Error loading KiranUserInfo from Firebase: $e');
+      KiranUserService().stageSyncCursor(null);
       return [];
     }
   }

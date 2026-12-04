@@ -131,6 +131,10 @@ class FirebaseIntegrationHelper {
     );
 
     try {
+      final uid = _firebaseSync.currentUserId;
+      if (uid != null) {
+        await KiranUserService().restoreFromDisk(uid);
+      }
       final data = await _firebaseSync.loadAllUserData(
         includeReadingHistory: includeReadingHistory,
       );
@@ -162,6 +166,10 @@ class FirebaseIntegrationHelper {
         KiranUserService().insertKiranUserInfoList(kiranUserInfoList.cast());
         debugPrint('Kiran user info loaded from Firebase');
       }
+      if (uid != null) {
+        await KiranUserService().persist(uid);
+        await KiranUserService().commitSyncCursor(uid);
+      }
 
       // Update reading history if available and requested
       if (includeReadingHistory && data['readingHistory'] != null) {
@@ -182,7 +190,6 @@ class FirebaseIntegrationHelper {
         debugPrint('Reading plans loaded from Firebase');
       }
 
-      await KiranQuizService().refreshBankFromFirestore();
       await loadQuizResultsFromFirebase();
       await KiranQuizService().syncLocalRewardsToFirebase();
       await loadDailyQuizResultsFromFirebase();

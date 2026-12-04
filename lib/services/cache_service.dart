@@ -59,7 +59,7 @@ class CacheService {
       debugPrint('✅ Reading history cache cleared');
 
       // Clear kiran user info
-      KiranUserService().kiranUserInfoList = [];
+      KiranUserService().clearMemory();
       debugPrint('✅ Kiran user info cache cleared');
 
       // Clear reading plans
