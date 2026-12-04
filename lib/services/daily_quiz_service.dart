@@ -21,6 +21,8 @@ class DailyQuizService {
   static const defaultReminderMinute = 0;
   static const scoredQuestionCount = 5;
   static const _resultsPref = 'daily_quiz_results';
+  static const _syncedPref = 'daily_quiz_results_synced';
+  static const _cursorPref = 'daily_quiz_results_sync_ms';
   static const _bankPref = 'daily_quiz_bank_remote';
   static const _reminderEnabledPref = 'daily_quiz_reminder_enabled';
   static const _reminderHourPref = 'daily_quiz_reminder_hour';
@@ -38,6 +40,15 @@ class DailyQuizService {
   final ValueNotifier<int> resultsRevision = ValueNotifier(0);
 
   bool get isEnabled => RemoteConfigService().enableDailyQuiz;
+
+  void clearMemory() {
+    _bank = null;
+    _results = null;
+    _datedPackCache = null;
+    _datedPackCacheKey = null;
+    _bankLoad = null;
+    _resultsLoad = null;
+  }
 
   static String dateKey([DateTime? date]) {
     final local = date ?? DateTime.now();
@@ -252,16 +263,66 @@ class DailyQuizService {
     }
     _results = merged.values.toList();
     await _persistResults();
+    await _rememberSynced(remote);
     _notifyResultsChanged();
+  }
+
+  Future<List<DailyQuizResult>> pendingUploadResults() async {
+    await _ensureResults();
+    final synced = await _syncedFingerprints();
+    return [
+      for (final result in _results ?? const <DailyQuizResult>[])
+        if (!synced.contains(_fingerprint(result))) result,
+    ];
   }
 
   Future<void> syncLocalResultsToFirebase() async {
     if (FirebaseAuth.instance.currentUser == null) return;
-    await _ensureResults();
+    final pending = await pendingUploadResults();
+    if (pending.isEmpty) return;
     final sync = FirebaseSyncService();
-    for (final result in _results ?? const <DailyQuizResult>[]) {
-      await sync.syncDailyQuizResult(result);
+    final synced = await _syncedFingerprints();
+    var changed = false;
+    for (final result in pending) {
+      final ok = await sync.syncDailyQuizResult(result);
+      if (!ok) continue;
+      synced.add(_fingerprint(result));
+      changed = true;
     }
+    if (changed) await _writeSyncedFingerprints(synced);
+  }
+
+  Future<int?> syncCursor() async {
+    final prefs = await SharedPreferences.getInstance();
+    return prefs.getInt(_cursorPref);
+  }
+
+  Future<void> commitSyncCursor(int? milliseconds) async {
+    if (milliseconds == null) return;
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setInt(_cursorPref, milliseconds);
+  }
+
+  String _fingerprint(DailyQuizResult result) => jsonEncode(result.toJson());
+
+  Future<Set<String>> _syncedFingerprints() async {
+    final prefs = await SharedPreferences.getInstance();
+    return prefs.getStringList(_syncedPref)?.toSet() ?? <String>{};
+  }
+
+  Future<void> _rememberSynced(Iterable<DailyQuizResult> results) async {
+    if (results.isEmpty) return;
+    final synced = await _syncedFingerprints();
+    final before = synced.length;
+    for (final result in results) {
+      synced.add(_fingerprint(result));
+    }
+    if (synced.length != before) await _writeSyncedFingerprints(synced);
+  }
+
+  Future<void> _writeSyncedFingerprints(Set<String> synced) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setStringList(_syncedPref, synced.toList());
   }
 
   Future<bool> reminderEnabled() async {
@@ -417,8 +478,16 @@ class DailyQuizService {
     );
   }
 
+  Future<void> rememberUploaded(DailyQuizResult result) {
+    return _rememberSynced([result]);
+  }
+
   Future<void> _syncResult(DailyQuizResult result) async {
     if (FirebaseAuth.instance.currentUser == null) return;
-    await FirebaseSyncService().syncDailyQuizResult(result);
+    final ok = await FirebaseSyncService().syncDailyQuizResult(result);
+    if (!ok) return;
+    final synced = await _syncedFingerprints();
+    synced.add(_fingerprint(result));
+    await _writeSyncedFingerprints(synced);
   }
 }

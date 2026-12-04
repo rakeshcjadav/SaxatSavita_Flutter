@@ -50,4 +50,38 @@ void main() {
       expect(await service.syncCursor(uid), 1234);
     },
   );
+
+  test('restoring another account replaces the previous progress', () async {
+    final service = KiranUserService();
+    service.insertKiranUserInfoList([
+      KiranUserInfo(
+        kiranIndex: 4,
+        listIndex: 3,
+        partNumber: 1,
+        readCount: 2,
+        progress: 40,
+      ),
+    ]);
+    await service.persist('user-1');
+    service.clearMemory();
+
+    service.insertKiranUserInfoList([
+      KiranUserInfo(
+        kiranIndex: 8,
+        listIndex: 7,
+        partNumber: 1,
+        readCount: 5,
+        progress: 10,
+      ),
+    ]);
+    await service.persist('user-2');
+    service.clearMemory();
+
+    await service.restoreFromDisk('user-1');
+    expect(service.getKiranUserInfo(4).readCount, 2);
+
+    await service.restoreFromDisk('user-2');
+    expect(service.getKiranUserInfo(4).readCount, 0);
+    expect(service.getKiranUserInfo(8).readCount, 5);
+  });
 }

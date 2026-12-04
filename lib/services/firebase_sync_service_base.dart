@@ -7,6 +7,7 @@ import 'package:saxatsavita_flutter/models/reading_plan_model.dart';
 import 'package:saxatsavita_flutter/models/kiran_quiz_model.dart';
 import 'package:saxatsavita_flutter/models/daily_quiz_model.dart';
 import 'package:saxatsavita_flutter/models/daily_quiz_leaderboard_model.dart';
+import 'package:saxatsavita_flutter/services/firestore_sync_cursor.dart';
 
 /// Base interface for FirebaseSyncService
 /// Platform-specific implementations will implement this interface
@@ -69,12 +70,16 @@ abstract class FirebaseSyncServiceBase {
   Future<void> deleteReadingEvent(String eventId);
   Future<void> loadReadingEvents();
 
-  Future<void> syncQuizResult(KiranQuizResult result);
-  Future<List<KiranQuizResult>> loadQuizResults();
-  Future<void> syncQuizRewards(KiranQuizRewards rewards);
+  Future<bool> syncQuizResult(KiranQuizResult result);
+  Future<FirestoreQueryPage<KiranQuizResult>> loadQuizResults({
+    int? updatedAfterMs,
+  });
+  Future<bool> syncQuizRewards(KiranQuizRewards rewards);
   Future<KiranQuizRewards?> loadQuizRewards();
-  Future<void> syncDailyQuizResult(DailyQuizResult result);
-  Future<List<DailyQuizResult>> loadDailyQuizResults();
+  Future<bool> syncDailyQuizResult(DailyQuizResult result);
+  Future<FirestoreQueryPage<DailyQuizResult>> loadDailyQuizResults({
+    int? updatedAfterMs,
+  });
   Future<List<DailyQuizLeaderboardEntry>> loadDailyQuizLeaderboard(
     String dateKey,
   );

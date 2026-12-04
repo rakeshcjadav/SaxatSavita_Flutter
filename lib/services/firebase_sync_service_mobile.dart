@@ -12,6 +12,7 @@ import 'package:saxatsavita_flutter/models/reading_plan_model.dart';
 import 'package:saxatsavita_flutter/models/kiran_quiz_model.dart';
 import 'package:saxatsavita_flutter/models/daily_quiz_model.dart';
 import 'package:saxatsavita_flutter/models/daily_quiz_leaderboard_model.dart';
+import 'package:saxatsavita_flutter/services/firestore_sync_cursor.dart';
 import 'package:saxatsavita_flutter/services/kiranuser_service.dart';
 import 'package:saxatsavita_flutter/services/user_profile_service.dart';
 import 'package:saxatsavita_flutter/services/reading_event_service.dart';
@@ -259,29 +260,12 @@ class FirebaseSyncServiceMobile implements FirebaseSyncServiceBase {
             ? 'Loading KiranUserInfo from Firebase...'
             : 'Loading KiranUserInfo changes since $cursor...',
       );
-      Query<Map<String, dynamic>> query = userDoc!.collection('kiranUserInfo');
-      if (cursor != null) {
-        query = query.where(
-          'lastUpdated',
-          isGreaterThan: Timestamp.fromMillisecondsSinceEpoch(cursor),
-        );
-      }
-      final snapshot = await query.get();
-      var latest = cursor ?? 0;
-      for (final doc in snapshot.docs) {
-        final updated = doc.data()['lastUpdated'];
-        if (updated is Timestamp && updated.millisecondsSinceEpoch > latest) {
-          latest = updated.millisecondsSinceEpoch;
-        }
-      }
-      final nextCursor =
-          snapshot.docs.isEmpty
-              ? (cursor ?? DateTime.now().millisecondsSinceEpoch)
-              : (latest > 0 ? latest : DateTime.now().millisecondsSinceEpoch);
-      KiranUserService().stageSyncCursor(
-        cursor == null || snapshot.docs.isNotEmpty ? nextCursor : null,
+      final page = await _changedDocuments(
+        userDoc!.collection('kiranUserInfo'),
+        cursor,
       );
-      return snapshot.docs
+      KiranUserService().stageSyncCursor(page.nextCursorMs);
+      return page.docs
           .map((doc) => KiranUserInfo.fromJson(doc.data()))
           .toList();
     } catch (e) {
@@ -832,10 +816,10 @@ class FirebaseSyncServiceMobile implements FirebaseSyncServiceBase {
   }
 
   @override
-  Future<void> syncQuizResult(KiranQuizResult result) async {
+  Future<bool> syncQuizResult(KiranQuizResult result) async {
     if (!isAuthenticated) {
       debugPrint('User not authenticated, cannot sync quiz result');
-      return;
+      return false;
     }
 
     try {
@@ -844,34 +828,45 @@ class FirebaseSyncServiceMobile implements FirebaseSyncServiceBase {
         'lastUpdated': FieldValue.serverTimestamp(),
       }, SetOptions(merge: true));
       debugPrint('Quiz result synced: ${result.docId}');
+      return true;
     } catch (e) {
       debugPrint('Error syncing quiz result: $e');
+      return false;
     }
   }
 
   @override
-  Future<List<KiranQuizResult>> loadQuizResults() async {
+  Future<FirestoreQueryPage<KiranQuizResult>> loadQuizResults({
+    int? updatedAfterMs,
+  }) async {
     if (!isAuthenticated) {
       debugPrint('User not authenticated, cannot load quiz results');
-      return [];
+      return const FirestoreQueryPage(items: []);
     }
 
     try {
-      final snapshot = await userDoc!.collection('quizResults').get();
-      return snapshot.docs
-          .map((doc) => KiranQuizResult.fromJson(doc.data()))
-          .toList();
+      final page = await _changedDocuments(
+        userDoc!.collection('quizResults'),
+        updatedAfterMs,
+      );
+      return FirestoreQueryPage(
+        items:
+            page.docs
+                .map((doc) => KiranQuizResult.fromJson(doc.data()))
+                .toList(),
+        nextCursorMs: page.nextCursorMs,
+      );
     } catch (e) {
       debugPrint('Error loading quiz results: $e');
-      return [];
+      return const FirestoreQueryPage(items: []);
     }
   }
 
   @override
-  Future<void> syncQuizRewards(KiranQuizRewards rewards) async {
+  Future<bool> syncQuizRewards(KiranQuizRewards rewards) async {
     if (!isAuthenticated) {
       debugPrint('User not authenticated, cannot sync quiz rewards');
-      return;
+      return false;
     }
 
     try {
@@ -888,8 +883,10 @@ class FirebaseSyncServiceMobile implements FirebaseSyncServiceBase {
         'Quiz rewards synced: ${rewards.totalPoints} pts, '
         '${rewards.quizzesCompleted} quizzes',
       );
+      return true;
     } catch (e) {
       debugPrint('Error syncing quiz rewards: $e');
+      return false;
     }
   }
 
@@ -911,10 +908,10 @@ class FirebaseSyncServiceMobile implements FirebaseSyncServiceBase {
   }
 
   @override
-  Future<void> syncDailyQuizResult(DailyQuizResult result) async {
+  Future<bool> syncDailyQuizResult(DailyQuizResult result) async {
     if (!isAuthenticated) {
       debugPrint('User not authenticated, cannot sync daily quiz result');
-      return;
+      return false;
     }
 
     try {
@@ -925,15 +922,15 @@ class FirebaseSyncServiceMobile implements FirebaseSyncServiceBase {
       debugPrint('Daily quiz result synced: ${result.docId}');
     } catch (e) {
       debugPrint('Error syncing daily quiz result: $e');
-      return;
+      return false;
     }
 
-    await _syncDailyQuizLeaderboardEntry(result);
+    return _syncDailyQuizLeaderboardEntry(result);
   }
 
-  Future<void> _syncDailyQuizLeaderboardEntry(DailyQuizResult result) async {
+  Future<bool> _syncDailyQuizLeaderboardEntry(DailyQuizResult result) async {
     final uid = currentUserId;
-    if (uid == null || result.dateKey.isEmpty) return;
+    if (uid == null || result.dateKey.isEmpty) return false;
 
     try {
       await _firestore
@@ -950,8 +947,10 @@ class FirebaseSyncServiceMobile implements FirebaseSyncServiceBase {
             'completedAt': result.completedAt.toIso8601String(),
             'lastUpdated': FieldValue.serverTimestamp(),
           }, SetOptions(merge: true));
+      return true;
     } catch (e) {
       debugPrint('Error syncing daily quiz leaderboard: $e');
+      return false;
     }
   }
 
@@ -970,21 +969,64 @@ class FirebaseSyncServiceMobile implements FirebaseSyncServiceBase {
   }
 
   @override
-  Future<List<DailyQuizResult>> loadDailyQuizResults() async {
+  Future<FirestoreQueryPage<DailyQuizResult>> loadDailyQuizResults({
+    int? updatedAfterMs,
+  }) async {
     if (!isAuthenticated) {
       debugPrint('User not authenticated, cannot load daily quiz results');
-      return [];
+      return const FirestoreQueryPage(items: []);
     }
 
     try {
-      final snapshot = await userDoc!.collection('dailyQuizResults').get();
-      return snapshot.docs
-          .map((doc) => DailyQuizResult.fromJson(doc.data()))
-          .toList();
+      final page = await _changedDocuments(
+        userDoc!.collection('dailyQuizResults'),
+        updatedAfterMs,
+      );
+      return FirestoreQueryPage(
+        items:
+            page.docs
+                .map((doc) => DailyQuizResult.fromJson(doc.data()))
+                .toList(),
+        nextCursorMs: page.nextCursorMs,
+      );
     } catch (e) {
       debugPrint('Error loading daily quiz results: $e');
-      return [];
+      return const FirestoreQueryPage(items: []);
     }
+  }
+
+  Future<
+    ({
+      List<QueryDocumentSnapshot<Map<String, dynamic>>> docs,
+      int? nextCursorMs,
+    })
+  >
+  _changedDocuments(
+    Query<Map<String, dynamic>> query,
+    int? updatedAfterMs,
+  ) async {
+    if (updatedAfterMs != null) {
+      query = query.where(
+        'lastUpdated',
+        isGreaterThanOrEqualTo: Timestamp.fromMillisecondsSinceEpoch(
+          updatedAfterMs,
+        ),
+      );
+    }
+    final snapshot = await query.get();
+    final stamps = <int?>[
+      for (final doc in snapshot.docs)
+        doc.data()['lastUpdated'] is Timestamp
+            ? (doc.data()['lastUpdated'] as Timestamp).millisecondsSinceEpoch
+            : null,
+    ];
+    return (
+      docs: snapshot.docs,
+      nextCursorMs: nextSyncCursorMs(
+        previousMs: updatedAfterMs,
+        documentUpdatedAtMs: stamps,
+      ),
+    );
   }
 
   @override

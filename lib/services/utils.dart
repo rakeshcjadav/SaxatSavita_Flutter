@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:firebase_auth/firebase_auth.dart';
@@ -216,8 +217,12 @@ class Utils {
       kiranList[index] = kiranUserInfo;
       debugPrint('Updated KiranUserInfo for kiran ${kiranUserInfo.kiranIndex}');
 
-      // Sync to Firebase
+      // Sync to Firebase and keep the local snapshot for the next launch.
       KiranUserService().syncSingleToFirebase(kiranUserInfo);
+      final uid = FirebaseAuth.instance.currentUser?.uid;
+      if (uid != null) {
+        unawaited(KiranUserService().persist(uid));
+      }
     }
 
     // Also update BookUserInfo as before

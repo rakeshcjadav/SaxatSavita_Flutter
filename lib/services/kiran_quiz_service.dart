@@ -17,6 +17,9 @@ class KiranQuizService {
   static const _bankPref = 'kiran_quiz_bank_remote';
   static const _legacyBankPref = 'kiran_quiz_bank';
   static const _resultsPref = 'quiz_results';
+  static const _syncedPref = 'quiz_results_synced';
+  static const _rewardsPref = 'quiz_rewards_synced';
+  static const _cursorPref = 'quiz_results_sync_ms';
   static const _fetchTimeout = Duration(seconds: 8);
 
   Map<String, KiranQuiz>? _bank;
@@ -137,16 +140,39 @@ class KiranQuizService {
     await _syncRewardsToFirebase();
   }
 
+  Future<List<KiranQuizResult>> pendingUploadResults() async {
+    await _ensureResults();
+    final synced = await _syncedFingerprints();
+    return [
+      for (final result in _results ?? const <KiranQuizResult>[])
+        if (!synced.contains(_fingerprint(result))) result,
+    ];
+  }
+
   Future<void> _syncRewardsToFirebase() async {
     if (FirebaseAuth.instance.currentUser == null) return;
     final sync = FirebaseSyncService();
     await _ensureResults();
-    for (final result in _results ?? const <KiranQuizResult>[]) {
-      await sync.syncQuizResult(result);
+    final pending = await pendingUploadResults();
+    final synced = await _syncedFingerprints();
+    var changed = false;
+    for (final result in pending) {
+      final ok = await sync.syncQuizResult(result);
+      if (!ok) continue;
+      synced.add(_fingerprint(result));
+      changed = true;
     }
-    await sync.syncQuizRewards(
-      KiranQuizRewards.fromResults(_results ?? const []),
+    if (changed) await _writeSyncedFingerprints(synced);
+
+    final results = _results ?? const <KiranQuizResult>[];
+    if (results.isEmpty) return;
+    final encoded = jsonEncode(KiranQuizRewards.fromResults(results).toJson());
+    final prefs = await SharedPreferences.getInstance();
+    if (encoded == prefs.getString(_rewardsPref)) return;
+    final ok = await sync.syncQuizRewards(
+      KiranQuizRewards.fromResults(results),
     );
+    if (ok) await prefs.setString(_rewardsPref, encoded);
   }
 
   Future<void> mergeRemoteResults(List<KiranQuizResult> remote) async {
@@ -163,6 +189,40 @@ class KiranQuizService {
     }
     _results = merged.values.toList();
     await _persistResults();
+    await _rememberSynced(remote);
+  }
+
+  Future<int?> syncCursor() async {
+    final prefs = await SharedPreferences.getInstance();
+    return prefs.getInt(_cursorPref);
+  }
+
+  Future<void> commitSyncCursor(int? milliseconds) async {
+    if (milliseconds == null) return;
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setInt(_cursorPref, milliseconds);
+  }
+
+  String _fingerprint(KiranQuizResult result) => jsonEncode(result.toJson());
+
+  Future<Set<String>> _syncedFingerprints() async {
+    final prefs = await SharedPreferences.getInstance();
+    return prefs.getStringList(_syncedPref)?.toSet() ?? <String>{};
+  }
+
+  Future<void> _rememberSynced(Iterable<KiranQuizResult> results) async {
+    if (results.isEmpty) return;
+    final synced = await _syncedFingerprints();
+    final before = synced.length;
+    for (final result in results) {
+      synced.add(_fingerprint(result));
+    }
+    if (synced.length != before) await _writeSyncedFingerprints(synced);
+  }
+
+  Future<void> _writeSyncedFingerprints(Set<String> synced) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setStringList(_syncedPref, synced.toList());
   }
 
   Future<void> refreshBankFromFirestore() async {

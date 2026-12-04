@@ -13,18 +13,27 @@ class KiranUserService {
 
   List<KiranUserInfo> _kiranUserInfoList = [];
   bool _restored = false;
+  String? _restoredForUid;
   int? _pendingSyncCursorMs;
+  Future<void> _persistTail = Future<void>.value();
 
   void clearMemory() {
     _kiranUserInfoList = [];
     _restored = false;
+    _restoredForUid = null;
     _pendingSyncCursorMs = null;
   }
 
   /// Restores the last saved progress so a later sync can download only changes.
   Future<void> restoreFromDisk(String uid) async {
-    if (_restored || uid.isEmpty) return;
+    if (uid.isEmpty) return;
+    if (_restored && _restoredForUid == uid) return;
+    if (_restoredForUid != null && _restoredForUid != uid) {
+      _kiranUserInfoList = [];
+      _pendingSyncCursorMs = null;
+    }
     _restored = true;
+    _restoredForUid = uid;
     try {
       final prefs = await SharedPreferences.getInstance();
       final raw = prefs.getString('$_cachePrefix$uid');
@@ -45,7 +54,16 @@ class KiranUserService {
   }
 
   /// Saves progress that differs from a fresh install.
-  Future<void> persist(String uid) async {
+  ///
+  /// Writes run one after another so a later edit cannot be overwritten by
+  /// an earlier save that was still reading the list.
+  Future<void> persist(String uid) {
+    final scheduled = _persistTail.then((_) => _persistNow(uid));
+    _persistTail = scheduled.catchError((_) {});
+    return scheduled;
+  }
+
+  Future<void> _persistNow(String uid) async {
     if (uid.isEmpty || _kiranUserInfoList.isEmpty) return;
     final changed =
         _kiranUserInfoList

@@ -106,7 +106,9 @@ class DailyQuizLeaderboardService {
       if (hasEntry) continue;
       final result = await DailyQuizService().resultFor(dateKeys[i]);
       if (result == null) continue;
-      await FirebaseSyncService().syncDailyQuizResult(result);
+      final uploaded = await FirebaseSyncService().syncDailyQuizResult(result);
+      if (!uploaded) continue;
+      await DailyQuizService().rememberUploaded(result);
       wrote = true;
     }
     return wrote;

@@ -8,6 +8,7 @@ import 'package:saxatsavita_flutter/models/reading_plan_model.dart';
 import 'package:saxatsavita_flutter/models/kiran_quiz_model.dart';
 import 'package:saxatsavita_flutter/models/daily_quiz_model.dart';
 import 'package:saxatsavita_flutter/models/daily_quiz_leaderboard_model.dart';
+import 'package:saxatsavita_flutter/services/firestore_sync_cursor.dart';
 import 'firebase_sync_service_base.dart';
 
 /// Dummy FirebaseSyncService implementation for web platform
@@ -204,19 +205,23 @@ class FirebaseSyncServiceWeb implements FirebaseSyncServiceBase {
   }
 
   @override
-  Future<void> syncQuizResult(KiranQuizResult result) async {
+  Future<bool> syncQuizResult(KiranQuizResult result) async {
     debugPrint('[Web] syncQuizResult: No-op');
+    return false;
   }
 
   @override
-  Future<List<KiranQuizResult>> loadQuizResults() async {
+  Future<FirestoreQueryPage<KiranQuizResult>> loadQuizResults({
+    int? updatedAfterMs,
+  }) async {
     debugPrint('[Web] loadQuizResults: No-op, returning empty list');
-    return [];
+    return const FirestoreQueryPage(items: []);
   }
 
   @override
-  Future<void> syncQuizRewards(KiranQuizRewards rewards) async {
+  Future<bool> syncQuizRewards(KiranQuizRewards rewards) async {
     debugPrint('[Web] syncQuizRewards: No-op');
+    return false;
   }
 
   @override
@@ -226,14 +231,17 @@ class FirebaseSyncServiceWeb implements FirebaseSyncServiceBase {
   }
 
   @override
-  Future<void> syncDailyQuizResult(DailyQuizResult result) async {
+  Future<bool> syncDailyQuizResult(DailyQuizResult result) async {
     debugPrint('[Web] syncDailyQuizResult: No-op');
+    return false;
   }
 
   @override
-  Future<List<DailyQuizResult>> loadDailyQuizResults() async {
+  Future<FirestoreQueryPage<DailyQuizResult>> loadDailyQuizResults({
+    int? updatedAfterMs,
+  }) async {
     debugPrint('[Web] loadDailyQuizResults: No-op, returning empty list');
-    return [];
+    return const FirestoreQueryPage(items: []);
   }
 
   @override

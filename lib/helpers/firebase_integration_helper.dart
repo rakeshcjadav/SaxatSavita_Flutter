@@ -264,11 +264,15 @@ class FirebaseIntegrationHelper {
     }
 
     try {
-      final results = await _firebaseSync.loadQuizResults();
-      if (results.isNotEmpty) {
-        await KiranQuizService().mergeRemoteResults(results);
-        debugPrint('Quiz results loaded from Firebase: ${results.length}');
+      final service = KiranQuizService();
+      final page = await _firebaseSync.loadQuizResults(
+        updatedAfterMs: await service.syncCursor(),
+      );
+      if (page.items.isNotEmpty) {
+        await service.mergeRemoteResults(page.items);
+        debugPrint('Quiz results loaded from Firebase: ${page.items.length}');
       }
+      await service.commitSyncCursor(page.nextCursorMs);
     } catch (e) {
       debugPrint('Error loading quiz results from Firebase: $e');
     }
@@ -281,13 +285,17 @@ class FirebaseIntegrationHelper {
     }
 
     try {
-      final results = await _firebaseSync.loadDailyQuizResults();
-      if (results.isNotEmpty) {
-        await DailyQuizService().mergeRemoteResults(results);
+      final service = DailyQuizService();
+      final page = await _firebaseSync.loadDailyQuizResults(
+        updatedAfterMs: await service.syncCursor(),
+      );
+      if (page.items.isNotEmpty) {
+        await service.mergeRemoteResults(page.items);
         debugPrint(
-          'Daily quiz results loaded from Firebase: ${results.length}',
+          'Daily quiz results loaded from Firebase: ${page.items.length}',
         );
       }
+      await service.commitSyncCursor(page.nextCursorMs);
     } catch (e) {
       debugPrint('Error loading daily quiz results from Firebase: $e');
     }
