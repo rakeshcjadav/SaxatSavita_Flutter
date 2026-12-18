@@ -7,7 +7,7 @@
 [![Flutter](https://img.shields.io/badge/Flutter-3.7.2+-blue.svg)](https://flutter.dev)
 [![Firebase](https://img.shields.io/badge/Firebase-Enabled-orange.svg)](https://firebase.google.com)
 [![License](https://img.shields.io/badge/License-Private-red.svg)]()
-[![Version](https://img.shields.io/badge/Version-2.57.0-green.svg)]()
+[![Version](https://img.shields.io/badge/Version-2.58.0-green.svg)]()
 
 ## 🌟 પરિચય
 
@@ -224,7 +224,10 @@ flutter build ios --release
 
 ## 🔄 આવૃત્તિ ઇતિહાસ
 
-### આવૃત્તિ ૨.૫૭.૦ (હાલની)
+### આવૃત્તિ ૨.૫૮.૦ (હાલની)
+- **વાંચન યોજના**: સોમવારની સમીક્ષા લક્ષ્યમાંથી વાંચેલા કિરણ ગણે છે, અને શરૂ કરવાનું કિરણ જણાવે છે
+
+### આવૃત્તિ ૨.૫૭.૦
 - **નોટિફિકેશન**: છેલ્લું અઠવાડિયું ટ્રે અને યાદીમાં રહે
 - **વાંચન યોજના**: ચારથી વધુ બાકી કિરણ પહેલાથી છેલ્લા સુધીની રેન્જ તરીકે દેખાય
 

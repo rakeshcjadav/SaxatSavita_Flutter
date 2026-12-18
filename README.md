@@ -7,7 +7,7 @@
 [![Flutter](https://img.shields.io/badge/Flutter-3.7.2+-blue.svg)](https://flutter.dev)
 [![Firebase](https://img.shields.io/badge/Firebase-Enabled-orange.svg)](https://firebase.google.com)
 [![License](https://img.shields.io/badge/License-Private-red.svg)]()
-[![Version](https://img.shields.io/badge/Version-2.57.0-green.svg)]()
+[![Version](https://img.shields.io/badge/Version-2.58.0-green.svg)]()
 
 ## 🌟 Overview
 
@@ -224,7 +224,10 @@ For support, feature requests, or bug reports, create an issue in this repositor
 
 ## 🔄 Version History
 
-### Version 2.57.0 (Current)
+### Version 2.58.0 (Current)
+- **Reading plan**: The Monday review counts finished kirans out of the week's target, and names the kiran to start
+
+### Version 2.57.0
 - **Notifications**: The last week stays in the tray and the in-app list
 - **Reading plan**: More than four pending kirans are shown as a range, from the first to the last
 
