@@ -1,5 +1,7 @@
+import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:saxatsavita_flutter/helpers/reading_plan_schedule.dart';
+import 'package:saxatsavita_flutter/l10n/app_localizations.dart';
 
 ReadingPlanSchedule schedule({
   int startKiran = 5,
@@ -141,5 +143,25 @@ void main() {
   test('more than four pending kirans collapse to a range', () {
     expect(readingPlanKiranRange([1, 2, 3, 4]), isNull);
     expect(readingPlanKiranRange([12, 8, 9, 10, 11]), (from: 8, to: 12));
+    expect(readingPlanKiranRange([10, 11, 12, 20, 32]), isNull);
+  });
+
+  test('gujarati weekly review counts finished kirans out of the target', () {
+    final gu = lookupAppLocalizations(const Locale('gu'));
+    expect(
+      gu.reading_plan_week_missed(2, 7),
+      'ગયા અઠવાડિયે: 7 માંથી 2 કિરણ. અઠવાડિયું અધૂરું.',
+    );
+    expect(
+      gu.reading_plan_week_successful(7, 7),
+      'ગયા અઠવાડિયે: 7 માંથી 7 કિરણ. અઠવાડિયું સફળ.',
+    );
+    expect(gu.reading_plan_start_today('10'), 'આજે કિરણ 10 થી શરૂ કરો.');
+
+    final en = lookupAppLocalizations(const Locale('en'));
+    expect(
+      en.reading_plan_week_missed(2, 7),
+      'Last week: 2 of 7 kirans. Week missed.',
+    );
   });
 }

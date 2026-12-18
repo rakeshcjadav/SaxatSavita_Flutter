@@ -1181,22 +1181,17 @@ class AppLocalizationsGu extends AppLocalizations {
 
   @override
   String reading_plan_week_successful(int read, int target) {
-    return 'ગયા અઠવાડિયે: $read માંથી $target કિરણ. અઠવાડિયું સફળ.';
+    return 'ગયા અઠવાડિયે: $target માંથી $read કિરણ. અઠવાડિયું સફળ.';
   }
 
   @override
   String reading_plan_week_missed(int read, int target) {
-    return 'ગયા અઠવાડિયે: $read માંથી $target કિરણ. અઠવાડિયું અધૂરું.';
+    return 'ગયા અઠવાડિયે: $target માંથી $read કિરણ. અઠવાડિયું અધૂરું.';
   }
 
   @override
   String reading_plan_start_today(String kirans) {
     return 'આજે કિરણ $kirans થી શરૂ કરો.';
-  }
-
-  @override
-  String reading_plan_start_today_range(int from, int to) {
-    return 'આજે કિરણ $from થી $to સુધી શરૂ કરો.';
   }
 
   @override

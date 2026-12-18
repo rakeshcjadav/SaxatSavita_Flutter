@@ -78,8 +78,7 @@ abstract class AppLocalizations {
   /// delegates.
   ///
   /// Returns a list of localizations delegates containing this delegate along with
-  /// GlobalMaterialLocalizations.delegate, GlobalCupertinoLocalizations.delegate,
-  /// and GlobalWidgetsLocalizations.delegate.
+  /// GlobalMaterialLocalizations.delegates.
   ///
   /// Additional delegates can be added by appending to this list in
   /// MaterialApp. This list does not have to be used at all if a custom list
@@ -87,9 +86,7 @@ abstract class AppLocalizations {
   static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
       <LocalizationsDelegate<dynamic>>[
         delegate,
-        GlobalMaterialLocalizations.delegate,
-        GlobalCupertinoLocalizations.delegate,
-        GlobalWidgetsLocalizations.delegate,
+        ...GlobalMaterialLocalizations.delegates,
       ];
 
   /// A list of this localizations delegate's supported locales.
@@ -2209,12 +2206,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Today start with kiran {kirans}.'**
   String reading_plan_start_today(String kirans);
-
-  /// No description provided for @reading_plan_start_today_range.
-  ///
-  /// In en, this message translates to:
-  /// **'Today start with kirans from {from} to {to}.'**
-  String reading_plan_start_today_range(int from, int to);
 
   /// No description provided for @reading_plan_weeks.
   ///

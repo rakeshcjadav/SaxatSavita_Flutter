@@ -221,11 +221,15 @@ class ReadingPlanSchedule {
 
 const readingPlanListedKiranLimit = 4;
 
-/// Lists up to four kirans. A longer pending set is the first and last number.
+/// A pending list longer than four kirans, and only when those numbers
+/// are consecutive. A gap stays listed so the copy does not invent a span.
 ({int from, int to})? readingPlanKiranRange(List<int> kirans) {
   if (kirans.length <= readingPlanListedKiranLimit) return null;
   final ordered = List<int>.from(kirans)..sort();
-  return (from: ordered.first, to: ordered.last);
+  final from = ordered.first;
+  final to = ordered.last;
+  if (to - from + 1 != ordered.length) return null;
+  return (from: from, to: to);
 }
 
 class DayAssignment {

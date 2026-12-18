@@ -483,12 +483,16 @@ class NotificationService {
             );
             if (!scheduledDate.isAfter(now)) continue;
 
+            final body = _dailyReminderBody(l10n, assignment.remaining);
             await _flutterLocalNotificationsPlugin.zonedSchedule(
               id: readingPlanReminderIdFor(day, index),
               title: l10n.reading_plan_notification_title,
-              body: _dailyReminderBody(l10n, assignment.remaining),
+              body: body,
               scheduledDate: scheduledDate,
-              notificationDetails: _readingPlanNotificationDetails(l10n),
+              notificationDetails: _readingPlanNotificationDetails(
+                l10n,
+                body: body,
+              ),
               androidScheduleMode: AndroidScheduleMode.exactAllowWhileIdle,
               payload: readingPlanPayload,
             );
@@ -539,12 +543,13 @@ class NotificationService {
       followUp = _startTodayBody(l10n, monday.remaining);
     }
 
+    final body = '$summary\n$followUp';
     await _flutterLocalNotificationsPlugin.zonedSchedule(
       id: readingPlanWeeklyReviewIdFor(reviewAt),
       title: l10n.reading_plan_weekly_title,
-      body: '$summary $followUp',
+      body: body,
       scheduledDate: reviewAt,
-      notificationDetails: _readingPlanNotificationDetails(l10n),
+      notificationDetails: _readingPlanNotificationDetails(l10n, body: body),
       androidScheduleMode: AndroidScheduleMode.exactAllowWhileIdle,
       payload: readingPlanPayload,
     );
@@ -595,15 +600,20 @@ class NotificationService {
     return l10n.reading_plan_read_kirans(kirans.join(', '));
   }
 
+  /// Where to begin. A long catch-up list names the first kiran, not the
+  /// whole span, so Monday does not say "start from 10 to 32".
   String _startTodayBody(AppLocalizations l10n, List<int> kirans) {
-    final range = readingPlanKiranRange(kirans);
-    if (range != null) {
-      return l10n.reading_plan_start_today_range(range.from, range.to);
+    if (kirans.length > readingPlanListedKiranLimit) {
+      final ordered = List<int>.from(kirans)..sort();
+      return l10n.reading_plan_start_today('${ordered.first}');
     }
     return l10n.reading_plan_start_today(kirans.join(', '));
   }
 
-  NotificationDetails _readingPlanNotificationDetails(AppLocalizations l10n) {
+  NotificationDetails _readingPlanNotificationDetails(
+    AppLocalizations l10n, {
+    required String body,
+  }) {
     return NotificationDetails(
       android: AndroidNotificationDetails(
         _readingReminderChannelId,
@@ -612,6 +622,7 @@ class NotificationService {
         importance: Importance.high,
         priority: Priority.high,
         icon: 'notifications_24dp_fill',
+        styleInformation: BigTextStyleInformation(body),
         playSound: true,
         enableVibration: true,
         enableLights: true,
@@ -665,7 +676,7 @@ class NotificationService {
       id: shownReadingPlanNotificationIdFor(today),
       title: l10n.reading_plan_notification_title,
       body: body,
-      notificationDetails: _readingPlanNotificationDetails(l10n),
+      notificationDetails: _readingPlanNotificationDetails(l10n, body: body),
       payload: readingPlanPayload,
     );
     await _rememberNotification(

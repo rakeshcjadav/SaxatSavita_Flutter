@@ -706,7 +706,7 @@
         }
     },
     "reading_plan_weekly_title": "અઠવાડિયાની સમીક્ષા",
-    "reading_plan_week_successful": "ગયા અઠવાડિયે: {read} માંથી {target} કિરણ. અઠવાડિયું સફળ.",
+    "reading_plan_week_successful": "ગયા અઠવાડિયે: {target} માંથી {read} કિરણ. અઠવાડિયું સફળ.",
     "@reading_plan_week_successful": {
         "placeholders": {
             "read": {
@@ -717,7 +717,7 @@
             }
         }
     },
-    "reading_plan_week_missed": "ગયા અઠવાડિયે: {read} માંથી {target} કિરણ. અઠવાડિયું અધૂરું.",
+    "reading_plan_week_missed": "ગયા અઠવાડિયે: {target} માંથી {read} કિરણ. અઠવાડિયું અધૂરું.",
     "@reading_plan_week_missed": {
         "placeholders": {
             "read": {
@@ -733,17 +733,6 @@
         "placeholders": {
             "kirans": {
                 "type": "String"
-            }
-        }
-    },
-    "reading_plan_start_today_range": "આજે કિરણ {from} થી {to} સુધી શરૂ કરો.",
-    "@reading_plan_start_today_range": {
-        "placeholders": {
-            "from": {
-                "type": "int"
-            },
-            "to": {
-                "type": "int"
             }
         }
     },

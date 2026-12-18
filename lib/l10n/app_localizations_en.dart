@@ -1191,11 +1191,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String reading_plan_start_today_range(int from, int to) {
-    return 'Today start with kirans from $from to $to.';
-  }
-
-  @override
   String get reading_plan_weeks => 'Weeks';
 
   @override

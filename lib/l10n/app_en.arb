@@ -738,17 +738,6 @@
             }
         }
     },
-    "reading_plan_start_today_range": "Today start with kirans from {from} to {to}.",
-    "@reading_plan_start_today_range": {
-        "placeholders": {
-            "from": {
-                "type": "int"
-            },
-            "to": {
-                "type": "int"
-            }
-        }
-    },
     "reading_plan_weeks": "Weeks",
     "reading_plan_goal_body": "Today's kirans are done. Tomorrow starts at kiran {kiran}.",
     "@reading_plan_goal_body": {
