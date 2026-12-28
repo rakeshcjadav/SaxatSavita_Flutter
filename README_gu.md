@@ -7,7 +7,7 @@
 [![Flutter](https://img.shields.io/badge/Flutter-3.7.2+-blue.svg)](https://flutter.dev)
 [![Firebase](https://img.shields.io/badge/Firebase-Enabled-orange.svg)](https://firebase.google.com)
 [![License](https://img.shields.io/badge/License-Private-red.svg)]()
-[![Version](https://img.shields.io/badge/Version-2.61.0-green.svg)]()
+[![Version](https://img.shields.io/badge/Version-2.62.0-green.svg)]()
 
 ## 🌟 પરિચય
 
@@ -224,7 +224,11 @@ flutter build ios --release
 
 ## 🔄 આવૃત્તિ ઇતિહાસ
 
-### આવૃત્તિ ૨.૬૧.૦ (હાલની)
+### આવૃત્તિ ૨.૬૨.૦ (હાલની)
+- **અપડેટ**: એપની અંદરની અપડેટ સૂચના નીચેથી ખૂલતી શીટમાં આવે છે
+- **શોધ**: ફિલ્ટર ટૅપ કરતાં સ્પ્લૅશ ફરી દેખાય છે
+
+### આવૃત્તિ ૨.૬૧.૦
 - **રિમાઇન્ડર**: અપડેટ પછી જૂની આવૃત્તિના વાંચન-યોજના રિમાઇન્ડર, ટેસ્ટ રિમાઇન્ડર સહિત, દૂર થાય છે. ચારથી વધુ બાકી કિરણ પહેલાથી છેલ્લા સુધી દેખાય છે.
 
 ### આવૃત્તિ ૨.૬૦.૦

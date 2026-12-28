@@ -1522,7 +1522,7 @@ class _SettingsPageState extends State<SettingsPage> {
         Card(
           child: ListTile(
             leading: const Icon(Icons.error_outline),
-            title: const Text('Test Update Error Dialog'),
+            title: const Text('Test Update Error Sheet'),
             subtitle: const Text(
               'Test the enhanced error handling for updates',
             ),

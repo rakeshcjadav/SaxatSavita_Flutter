@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:saxatsavita_flutter/services/remote_config_service.dart';
+import 'package:saxatsavita_flutter/widgets/app_update_sheet.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 
@@ -65,48 +66,45 @@ class MaintenanceModeScreen extends StatelessWidget {
   }
 }
 
-/// Widget to show update required dialog
-class UpdateRequiredDialog extends StatelessWidget {
-  const UpdateRequiredDialog({super.key});
+/// Shows the remote-config update prompt as a bottom sheet.
+Future<void> showUpdateRequiredSheet(
+  BuildContext context, {
+  bool forceUpdate = false,
+}) {
+  final remoteConfig = RemoteConfigService();
 
-  @override
-  Widget build(BuildContext context) {
-    final remoteConfig = RemoteConfigService();
+  return showAppUpdateSheet<void>(
+    context: context,
+    icon: Icons.system_update,
+    title: forceUpdate ? 'Update Required' : 'Update Available',
+    message: remoteConfig.updateMessage,
+    dismissible: !forceUpdate,
+    actions: [
+      if (!forceUpdate)
+        AppUpdateSheetAction(
+          label: 'Later',
+          onPressed: (sheetContext) => Navigator.of(sheetContext).pop(),
+        ),
+      AppUpdateSheetAction(
+        label: 'Update Now',
+        filled: true,
+        onPressed: (sheetContext) async {
+          Navigator.of(sheetContext).pop();
+          final url =
+              Theme.of(context).platform == TargetPlatform.iOS
+                  ? 'https://apps.apple.com/app/id6739144754'
+                  : 'https://play.google.com/store/apps/details?id=com.astound.SaxatSavita';
 
-    return AlertDialog(
-      title: const Row(
-        children: [
-          Icon(Icons.system_update, color: Colors.orange),
-          SizedBox(width: 8),
-          Text('Update Required'),
-        ],
+          if (await canLaunchUrl(Uri.parse(url))) {
+            await launchUrl(
+              Uri.parse(url),
+              mode: LaunchMode.externalApplication,
+            );
+          }
+        },
       ),
-      content: Text(remoteConfig.updateMessage),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.of(context).pop(),
-          child: const Text('Later'),
-        ),
-        ElevatedButton(
-          onPressed: () async {
-            // Open app store
-            final url =
-                Theme.of(context).platform == TargetPlatform.iOS
-                    ? 'https://apps.apple.com/app/id6739144754' // Replace with your iOS app ID
-                    : 'https://play.google.com/store/apps/details?id=com.astound.SaxatSavita'; // Replace with your Android package name
-
-            if (await canLaunchUrl(Uri.parse(url))) {
-              await launchUrl(
-                Uri.parse(url),
-                mode: LaunchMode.externalApplication,
-              );
-            }
-          },
-          child: const Text('Update Now'),
-        ),
-      ],
-    );
-  }
+    ],
+  );
 }
 
 /// Widget to show announcement banner
@@ -192,7 +190,7 @@ class ConditionalFeature extends StatelessWidget {
   }
 }
 
-/// Mixin to check app version and show update dialog
+/// Mixin to check app version and show update sheet
 mixin RemoteConfigVersionCheck<T extends StatefulWidget> on State<T> {
   Future<void> checkAppVersion(BuildContext context) async {
     final remoteConfig = RemoteConfigService();
@@ -206,19 +204,11 @@ mixin RemoteConfigVersionCheck<T extends StatefulWidget> on State<T> {
       if (remoteConfig.forceUpdateRequired &&
           remoteConfig.needsUpdate(currentVersion)) {
         if (context.mounted) {
-          await showDialog(
-            context: context,
-            barrierDismissible: false,
-            builder: (context) => const UpdateRequiredDialog(),
-          );
+          await showUpdateRequiredSheet(context, forceUpdate: true);
         }
       } else if (remoteConfig.hasNewerVersion(currentVersion)) {
-        // Show optional update dialog
         if (context.mounted) {
-          await showDialog(
-            context: context,
-            builder: (context) => const UpdateRequiredDialog(),
-          );
+          await showUpdateRequiredSheet(context);
         }
       }
     } catch (e) {

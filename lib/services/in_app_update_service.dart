@@ -6,6 +6,7 @@ import 'package:url_launcher/url_launcher.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:saxatsavita_flutter/l10n/app_localizations.dart';
 import 'package:saxatsavita_flutter/services/remote_config_service.dart';
+import 'package:saxatsavita_flutter/widgets/app_update_sheet.dart';
 
 class InAppUpdateService {
   static final InAppUpdateService _instance = InAppUpdateService._internal();
@@ -147,62 +148,28 @@ class InAppUpdateService {
     final localizations = AppLocalizations.of(context)!;
     final remoteConfig = RemoteConfigService();
 
-    return showDialog<void>(
+    return showAppUpdateSheet<void>(
       context: context,
-      barrierDismissible: true,
-      builder: (BuildContext context) {
-        return AlertDialog(
-          title: Row(
-            children: [
-              Icon(
-                Icons.system_update,
-                color: Theme.of(context).colorScheme.primary,
-              ),
-              const SizedBox(width: 8),
-              Expanded(
-                child: Text(
-                  localizations.updateAvailable,
-                  style: const TextStyle(
-                    fontWeight: FontWeight.bold,
-                    fontSize: 18,
-                  ),
-                ),
-              ),
-            ],
-          ),
-          content: Text(
-            remoteConfig.updateMessage.isNotEmpty
-                ? remoteConfig.updateMessage
-                : localizations.updateAvailableMessage,
-            style: const TextStyle(fontSize: 18),
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.of(context).pop(),
-              child: Text(
-                localizations.later,
-                style: const TextStyle(
-                  fontWeight: FontWeight.bold,
-                  fontSize: 18,
-                ),
-              ),
-            ),
-            ElevatedButton(
-              onPressed: () async {
-                Navigator.of(context).pop();
-                await _openPlayStore();
-              },
-              child: Text(
-                localizations.updateNow,
-                style: const TextStyle(
-                  fontWeight: FontWeight.bold,
-                  fontSize: 18,
-                ),
-              ),
-            ),
-          ],
-        );
-      },
+      icon: Icons.system_update,
+      title: localizations.updateAvailable,
+      message:
+          remoteConfig.updateMessage.isNotEmpty
+              ? remoteConfig.updateMessage
+              : localizations.updateAvailableMessage,
+      actions: [
+        AppUpdateSheetAction(
+          label: localizations.later,
+          onPressed: (sheetContext) => Navigator.of(sheetContext).pop(),
+        ),
+        AppUpdateSheetAction(
+          label: localizations.updateNow,
+          filled: true,
+          onPressed: (sheetContext) async {
+            Navigator.of(sheetContext).pop();
+            await _openPlayStore();
+          },
+        ),
+      ],
     );
   }
 
@@ -232,7 +199,7 @@ class InAppUpdateService {
     _showUpdateDialog(context, updateInfo, isManualCheck: isManualCheck);
   }
 
-  /// Show update dialog for Android
+  /// Show update sheet for Android
   Future<void> _showUpdateDialog(
     BuildContext context,
     AppUpdateInfo updateInfo, {
@@ -240,177 +207,74 @@ class InAppUpdateService {
   }) async {
     final localizations = AppLocalizations.of(context)!;
 
-    return showDialog<void>(
+    final isCritical = updateInfo.immediateUpdateAllowed;
+    return showAppUpdateSheet<void>(
       context: context,
-      barrierDismissible: !updateInfo.immediateUpdateAllowed,
-      builder: (BuildContext context) {
-        return AlertDialog(
-          title: Row(
-            children: [
-              Icon(
-                Icons.system_update,
-                color: Theme.of(context).colorScheme.primary,
-              ),
-              const SizedBox(width: 8),
-              Text(
-                localizations.updateAvailable,
-                style: const TextStyle(
-                  fontWeight: FontWeight.bold,
-                  fontSize: 18,
-                ),
-              ),
-            ],
+      icon: Icons.system_update,
+      title: localizations.updateAvailable,
+      message: localizations.updateAvailableMessage,
+      detail: isCritical ? localizations.criticalUpdateMessage : null,
+      dismissible: !isCritical,
+      actions: [
+        if (!isCritical)
+          AppUpdateSheetAction(
+            label: localizations.later,
+            onPressed: (sheetContext) => Navigator.of(sheetContext).pop(),
           ),
-          content: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                localizations.updateAvailableMessage,
-                style: const TextStyle(fontSize: 18),
-              ),
-              const SizedBox(height: 16),
-              if (updateInfo.immediateUpdateAllowed)
-                Container(
-                  padding: const EdgeInsets.all(12),
-                  decoration: BoxDecoration(
-                    color: Theme.of(context).colorScheme.errorContainer,
-                    borderRadius: BorderRadius.circular(8),
-                  ),
-                  child: Row(
-                    children: [
-                      Icon(
-                        Icons.priority_high,
-                        color: Theme.of(context).colorScheme.onErrorContainer,
-                        size: 20,
-                      ),
-                      const SizedBox(width: 8),
-                      Expanded(
-                        child: Text(
-                          localizations.criticalUpdateMessage,
-                          style: TextStyle(
-                            color:
-                                Theme.of(context).colorScheme.onErrorContainer,
-                            fontWeight: FontWeight.w500,
-                            fontSize: 18,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-            ],
-          ),
-          actions: [
-            if (!updateInfo.immediateUpdateAllowed)
-              TextButton(
-                onPressed: () => Navigator.of(context).pop(),
-                child: Text(
-                  localizations.later,
-                  style: const TextStyle(
-                    fontWeight: FontWeight.bold,
-                    fontSize: 18,
-                  ),
-                ),
-              ),
-            ElevatedButton(
-              onPressed: () async {
-                Navigator.of(context).pop();
-                await _performUpdate(context, updateInfo);
-              },
-              child: Text(
-                localizations.updateNow,
-                style: const TextStyle(
-                  fontWeight: FontWeight.bold,
-                  fontSize: 18,
-                ),
-              ),
-            ),
-          ],
-        );
-      },
+        AppUpdateSheetAction(
+          label: localizations.updateNow,
+          filled: true,
+          onPressed: (sheetContext) async {
+            Navigator.of(sheetContext).pop();
+            await _performUpdate(context, updateInfo);
+          },
+        ),
+      ],
     );
   }
 
-  /// Show iOS update dialog
+  /// Show iOS update sheet
   Future<void> _showIOSUpdateDialog(BuildContext context) async {
     final localizations = AppLocalizations.of(context)!;
 
-    return showDialog<void>(
+    return showAppUpdateSheet<void>(
       context: context,
-      builder: (BuildContext context) {
-        return AlertDialog(
-          title: Row(
-            children: [
-              Icon(
-                Icons.system_update,
-                color: Theme.of(context).colorScheme.primary,
-              ),
-              const SizedBox(width: 8),
-              Text(localizations.checkForUpdates),
-            ],
-          ),
-          content: Text(localizations.iOSUpdateMessage),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.of(context).pop(),
-              child: Text(localizations.cancel),
-            ),
-            ElevatedButton(
-              onPressed: () async {
-                Navigator.of(context).pop();
-                await _openAppStore();
-              },
-              child: Text(localizations.openAppStore),
-            ),
-          ],
-        );
-      },
+      icon: Icons.system_update,
+      title: localizations.checkForUpdates,
+      message: localizations.iOSUpdateMessage,
+      actions: [
+        AppUpdateSheetAction(
+          label: localizations.cancel,
+          onPressed: (sheetContext) => Navigator.of(sheetContext).pop(),
+        ),
+        AppUpdateSheetAction(
+          label: localizations.openAppStore,
+          filled: true,
+          onPressed: (sheetContext) async {
+            Navigator.of(sheetContext).pop();
+            await _openAppStore();
+          },
+        ),
+      ],
     );
   }
 
-  /// Show no update available dialog
+  /// Show no update available sheet
   void _showNoUpdateDialog(BuildContext context) {
     final localizations = AppLocalizations.of(context)!;
 
-    showDialog<void>(
+    showAppUpdateSheet<void>(
       context: context,
-      builder: (BuildContext context) {
-        return AlertDialog(
-          title: Row(
-            children: [
-              Icon(
-                Icons.check_circle,
-                color: Theme.of(context).colorScheme.primary,
-              ),
-              const SizedBox(width: 8),
-              Text(
-                localizations.upToDate,
-                style: const TextStyle(
-                  fontWeight: FontWeight.bold,
-                  fontSize: 18,
-                ),
-              ),
-            ],
-          ),
-          content: Text(
-            localizations.noUpdateAvailable,
-            style: const TextStyle(fontSize: 18),
-          ),
-          actions: [
-            ElevatedButton(
-              onPressed: () => Navigator.of(context).pop(),
-              child: Text(
-                localizations.ok,
-                style: const TextStyle(
-                  fontWeight: FontWeight.bold,
-                  fontSize: 18,
-                ),
-              ),
-            ),
-          ],
-        );
-      },
+      icon: Icons.check_circle,
+      title: localizations.upToDate,
+      message: localizations.noUpdateAvailable,
+      actions: [
+        AppUpdateSheetAction(
+          label: localizations.ok,
+          filled: true,
+          onPressed: (sheetContext) => Navigator.of(sheetContext).pop(),
+        ),
+      ],
     );
   }
 
@@ -442,66 +306,36 @@ class InAppUpdateService {
       errorMessage = '${localizations.updateCheckFailed}: ${error.toString()}';
     }
 
-    showDialog<void>(
+    final isDevInstall =
+        errorString.contains('ERROR_APP_NOT_OWNED') ||
+        errorString.contains('INSTALL ERROR(-10)') ||
+        errorString.contains('APP IS NOT OWNED') ||
+        (errorString.contains('TASK_FAILURE') && errorString.contains('-10'));
+
+    showAppUpdateSheet<void>(
       context: context,
-      builder: (BuildContext context) {
-        return AlertDialog(
-          title: Row(
-            children: [
-              Icon(
-                (errorString.contains('ERROR_APP_NOT_OWNED') ||
-                        errorString.contains('INSTALL ERROR(-10)') ||
-                        errorString.contains('APP IS NOT OWNED') ||
-                        (errorString.contains('TASK_FAILURE') &&
-                            errorString.contains('-10')))
-                    ? Icons.info
-                    : Icons.error,
-                color:
-                    (errorString.contains('ERROR_APP_NOT_OWNED') ||
-                            errorString.contains('INSTALL ERROR(-10)') ||
-                            errorString.contains('APP IS NOT OWNED') ||
-                            (errorString.contains('TASK_FAILURE') &&
-                                errorString.contains('-10')))
-                        ? Theme.of(context).colorScheme.primary
-                        : Theme.of(context).colorScheme.error,
-              ),
-              const SizedBox(width: 8),
-              Text(
-                errorTitle,
-                style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18),
-              ),
-            ],
+      icon: isDevInstall ? Icons.info : Icons.error,
+      iconColor:
+          isDevInstall
+              ? Theme.of(context).colorScheme.primary
+              : Theme.of(context).colorScheme.error,
+      title: errorTitle,
+      message: errorMessage,
+      actions: [
+        if (isDevInstall)
+          AppUpdateSheetAction(
+            label: 'Open Play Store',
+            onPressed: (sheetContext) async {
+              Navigator.of(sheetContext).pop();
+              await _openPlayStore();
+            },
           ),
-          content: Text(errorMessage, style: const TextStyle(fontSize: 18)),
-          actions: [
-            if (errorString.contains('ERROR_APP_NOT_OWNED') ||
-                errorString.contains('INSTALL ERROR(-10)') ||
-                errorString.contains('APP IS NOT OWNED') ||
-                (errorString.contains('TASK_FAILURE') &&
-                    errorString.contains('-10')))
-              TextButton(
-                onPressed: () async {
-                  Navigator.of(context).pop();
-                  await _openPlayStore();
-                },
-                child: const Text(
-                  'Open Play Store',
-                  style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18),
-                ),
-              ),
-            ElevatedButton(
-              onPressed: () => Navigator.of(context).pop(),
-              child: Text(
-                localizations.ok,
-                style: const TextStyle(
-                  fontWeight: FontWeight.bold,
-                  fontSize: 18,
-                ),
-              ),
-            ),
-          ],
-        );
-      },
+        AppUpdateSheetAction(
+          label: localizations.ok,
+          filled: true,
+          onPressed: (sheetContext) => Navigator.of(sheetContext).pop(),
+        ),
+      ],
     );
   }
 
@@ -537,62 +371,30 @@ class InAppUpdateService {
     }
   }
 
-  /// Show flexible update complete dialog
+  /// Show flexible update complete sheet
   void _showFlexibleUpdateCompleteDialog(BuildContext context) {
     final localizations = AppLocalizations.of(context)!;
 
-    showDialog<void>(
+    showAppUpdateSheet<void>(
       context: context,
-      barrierDismissible: false,
-      builder: (BuildContext context) {
-        return AlertDialog(
-          title: Row(
-            children: [
-              Icon(
-                Icons.download_done,
-                color: Theme.of(context).colorScheme.primary,
-              ),
-              const SizedBox(width: 8),
-              Text(
-                localizations.updateReady,
-                style: const TextStyle(
-                  fontWeight: FontWeight.bold,
-                  fontSize: 18,
-                ),
-              ),
-            ],
-          ),
-          content: Text(
-            localizations.updateReadyMessage,
-            style: const TextStyle(fontSize: 18),
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.of(context).pop(),
-              child: Text(
-                localizations.later,
-                style: const TextStyle(
-                  fontWeight: FontWeight.bold,
-                  fontSize: 18,
-                ),
-              ),
-            ),
-            ElevatedButton(
-              onPressed: () async {
-                Navigator.of(context).pop();
-                await InAppUpdate.completeFlexibleUpdate();
-              },
-              child: Text(
-                localizations.restartNow,
-                style: const TextStyle(
-                  fontWeight: FontWeight.bold,
-                  fontSize: 18,
-                ),
-              ),
-            ),
-          ],
-        );
-      },
+      icon: Icons.download_done,
+      title: localizations.updateReady,
+      message: localizations.updateReadyMessage,
+      dismissible: false,
+      actions: [
+        AppUpdateSheetAction(
+          label: localizations.later,
+          onPressed: (sheetContext) => Navigator.of(sheetContext).pop(),
+        ),
+        AppUpdateSheetAction(
+          label: localizations.restartNow,
+          filled: true,
+          onPressed: (sheetContext) async {
+            Navigator.of(sheetContext).pop();
+            await InAppUpdate.completeFlexibleUpdate();
+          },
+        ),
+      ],
     );
   }
 
@@ -637,7 +439,7 @@ class InAppUpdateService {
     return '${packageInfo.version}+${packageInfo.buildNumber}';
   }
 
-  /// Test error dialog (for debugging purposes)
+  /// Test error sheet (for debugging purposes)
   void testErrorDialog(BuildContext context) {
     const testError =
         'PlatformException(TASK_FAILURE, -10: Install Error(-10): The app is not owned by any user on this device. An app is "owned" if it has been acquired from Play. (https://developer.android.com/reference/com/google/android/play/core/install/model/InstallErrorCode#ERROR_APP_NOT_OWNED), null, null)';
