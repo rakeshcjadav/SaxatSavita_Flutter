@@ -41,10 +41,52 @@ void main() {
       isNot(readingPlanReminderIdFor(friday, 1)),
     );
     expect(
+      isLegacyReadingPlanNotificationId(legacyReadingPlanReminderIdBase),
+      isTrue,
+    );
+    expect(
+      isLegacyReadingPlanNotificationId(legacyReadingPlanTestReminderId),
+      isTrue,
+    );
+    expect(
+      isLegacyReadingPlanNotificationId(legacyReadingPlanWeeklyReviewId),
+      isTrue,
+    );
+    expect(
+      isLegacyReadingPlanNotificationId(readingPlanReminderIdFor(friday, 0)),
+      isFalse,
+    );
+    expect(
       notificationDaysPastTrayRetention(today).first,
       DateTime(2026, 11, 27),
     );
   });
+
+  test(
+    'the inbox drops reminders posted with the old reading-plan ids',
+    () async {
+      final inbox = NotificationInboxService();
+      final now = DateTime.now();
+      await inbox.record(
+        systemId: legacyReadingPlanTestReminderId,
+        title: 'Today\'s kiran',
+        body: 'Today read kirans 10, 11, 12.',
+        receivedAt: now,
+      );
+      await inbox.record(
+        systemId: readingPlanReminderIdFor(now, 0),
+        title: 'Today\'s kiran',
+        body: 'Today read kirans from 10 to 46.',
+        receivedAt: now,
+      );
+
+      await inbox.removeLegacyReadingPlanItems();
+
+      expect(inbox.items.map((item) => item.body), [
+        'Today read kirans from 10 to 46.',
+      ]);
+    },
+  );
 
   test('the inbox keeps a week of notifications', () async {
     final inbox = NotificationInboxService();

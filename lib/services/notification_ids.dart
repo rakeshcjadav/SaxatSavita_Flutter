@@ -3,6 +3,7 @@ const Duration notificationTrayRetention = Duration(days: 7);
 
 const int legacyDailyQuizNotificationId = 7001;
 const int legacyReadingPlanReminderIdBase = 72100;
+const int legacyReadingPlanTestReminderId = legacyReadingPlanReminderIdBase - 1;
 const int readingPlanMaxReminders = 6;
 const int readingPlanHorizonDays = 14;
 const int legacyReadingPlanWeeklyReviewId = 73001;
@@ -29,6 +30,19 @@ int readingPlanReminderIdFor(DateTime day, int reminderIndex) =>
 
 int readingPlanWeeklyReviewIdFor(DateTime day) =>
     _weeklyReviewIdBase + notificationDayIndex(day);
+
+/// Reminder ids used before each calendar day kept its own id.
+/// A delivered notification keeps the id it was posted with, so an update
+/// has to cancel this range or the old long kiran list stays in the shade.
+bool isLegacyReadingPlanNotificationId(int id) {
+  final lastReminder =
+      legacyReadingPlanReminderIdBase +
+      readingPlanHorizonDays * readingPlanMaxReminders -
+      1;
+  if (id >= legacyReadingPlanReminderIdBase && id <= lastReminder) return true;
+  return id == legacyReadingPlanWeeklyReviewId ||
+      id == legacyReadingPlanTestReminderId;
+}
 
 int shownReadingPlanNotificationIdFor(DateTime day) =>
     _shownReadingPlanIdBase + notificationDayIndex(day);

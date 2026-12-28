@@ -37,6 +37,21 @@ class NotificationInboxService {
     });
   }
 
+  /// Drops inbox rows posted with the pre-update reading-plan ids.
+  Future<void> removeLegacyReadingPlanItems() {
+    return _serialized(() async {
+      await _load();
+      final before = _items.length;
+      _items.removeWhere((item) {
+        final systemId = item.systemId;
+        return systemId != null && isLegacyReadingPlanNotificationId(systemId);
+      });
+      if (_items.length == before) return;
+      await _save();
+      revision.value++;
+    });
+  }
+
   /// Drops notifications older than a week and returns the ones removed.
   Future<List<InboxNotification>> pruneExpired() {
     return _serialized(() async {

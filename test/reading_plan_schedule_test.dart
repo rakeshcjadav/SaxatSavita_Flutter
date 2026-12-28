@@ -143,7 +143,7 @@ void main() {
   test('more than four pending kirans collapse to a range', () {
     expect(readingPlanKiranRange([1, 2, 3, 4]), isNull);
     expect(readingPlanKiranRange([12, 8, 9, 10, 11]), (from: 8, to: 12));
-    expect(readingPlanKiranRange([10, 11, 12, 20, 32]), isNull);
+    expect(readingPlanKiranRange([10, 11, 12, 20, 32]), (from: 10, to: 32));
   });
 
   test('gujarati weekly review counts finished kirans out of the target', () {

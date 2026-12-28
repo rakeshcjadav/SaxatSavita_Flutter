@@ -7,7 +7,7 @@
 [![Flutter](https://img.shields.io/badge/Flutter-3.7.2+-blue.svg)](https://flutter.dev)
 [![Firebase](https://img.shields.io/badge/Firebase-Enabled-orange.svg)](https://firebase.google.com)
 [![License](https://img.shields.io/badge/License-Private-red.svg)]()
-[![Version](https://img.shields.io/badge/Version-2.58.0-green.svg)]()
+[![Version](https://img.shields.io/badge/Version-2.61.0-green.svg)]()
 
 ## 🌟 Overview
 
@@ -224,7 +224,16 @@ For support, feature requests, or bug reports, create an issue in this repositor
 
 ## 🔄 Version History
 
-### Version 2.58.0 (Current)
+### Version 2.61.0 (Current)
+- **Reminders**: An update clears reading-plan reminders left by the previous version, including Test Reminder. More than four pending kirans are shown from the first to the last.
+
+### Version 2.60.0
+- **Meanings**: Hard words from the book can be tapped in a kiran
+
+### Version 2.59.0
+- **Meanings**: Talpada word meanings from the book can be tapped in a kiran
+
+### Version 2.58.0
 - **Reading plan**: The Monday review counts finished kirans out of the week's target, and names the kiran to start
 
 ### Version 2.57.0

@@ -7,7 +7,7 @@
 [![Flutter](https://img.shields.io/badge/Flutter-3.7.2+-blue.svg)](https://flutter.dev)
 [![Firebase](https://img.shields.io/badge/Firebase-Enabled-orange.svg)](https://firebase.google.com)
 [![License](https://img.shields.io/badge/License-Private-red.svg)]()
-[![Version](https://img.shields.io/badge/Version-2.58.0-green.svg)]()
+[![Version](https://img.shields.io/badge/Version-2.61.0-green.svg)]()
 
 ## 🌟 પરિચય
 
@@ -224,7 +224,16 @@ flutter build ios --release
 
 ## 🔄 આવૃત્તિ ઇતિહાસ
 
-### આવૃત્તિ ૨.૫૮.૦ (હાલની)
+### આવૃત્તિ ૨.૬૧.૦ (હાલની)
+- **રિમાઇન્ડર**: અપડેટ પછી જૂની આવૃત્તિના વાંચન-યોજના રિમાઇન્ડર, ટેસ્ટ રિમાઇન્ડર સહિત, દૂર થાય છે. ચારથી વધુ બાકી કિરણ પહેલાથી છેલ્લા સુધી દેખાય છે.
+
+### આવૃત્તિ ૨.૬૦.૦
+- **અર્થ**: ગ્રંથના કઠિન શબ્દો કિરણમાં ટૅપ કરીને જોઈ શકાય છે
+
+### આવૃત્તિ ૨.૫૯.૦
+- **અર્થ**: ગ્રંથના તળપદા શબ્દોના અર્થ કિરણમાં ટૅપ કરીને જોઈ શકાય છે
+
+### આવૃત્તિ ૨.૫૮.૦
 - **વાંચન યોજના**: સોમવારની સમીક્ષા લક્ષ્યમાંથી વાંચેલા કિરણ ગણે છે, અને શરૂ કરવાનું કિરણ જણાવે છે
 
 ### આવૃત્તિ ૨.૫૭.૦

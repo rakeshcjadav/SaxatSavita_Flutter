@@ -271,6 +271,7 @@ class NotificationService {
       await _captureLaunchPayload();
       await _initializeFirebaseMessaging();
       _isInitialized = true;
+      await _clearLegacyReadingPlanNotifications();
       await _syncInboxFromActive();
       await _retireNotificationsOlderThanAWeek();
       debugPrint('✅ Notification service initialized successfully');
@@ -663,6 +664,9 @@ class NotificationService {
   Future<void> showTodayReadingPlanNotification(ReadingPlan plan) async {
     if (!_isInitialized) await initialize();
     if (!plan.hasStartKiran) return;
+    await _flutterLocalNotificationsPlugin.cancel(
+      id: legacyReadingPlanTestReminderId,
+    );
     final l10n = _readingPlanLocalizations();
     final today = DateTime.now();
     final assignment = plan.assignmentOn(today);
@@ -974,6 +978,18 @@ class NotificationService {
     await _flutterLocalNotificationsPlugin.cancel(
       id: readingPlanWeeklyReviewId,
     );
+    await _flutterLocalNotificationsPlugin.cancel(
+      id: legacyReadingPlanTestReminderId,
+    );
+  }
+
+  /// Drop reminders left by the previous id scheme, including ones already
+  /// showing. Their body is the old full kiran list, and an app update does
+  /// not rewrite a notification that was scheduled or posted earlier.
+  Future<void> _clearLegacyReadingPlanNotifications() async {
+    if (kIsWeb || !_localPluginReady) return;
+    await _cancelLegacyReadingPlanIds();
+    await NotificationInboxService().removeLegacyReadingPlanItems();
   }
 
   Future<void> _cancelPendingWhere(bool Function(String? payload) test) async {
@@ -1661,6 +1677,10 @@ class NotificationService {
       final active =
           await _flutterLocalNotificationsPlugin.getActiveNotifications();
       for (final notification in active) {
+        final systemId = notification.id;
+        if (systemId != null && isLegacyReadingPlanNotificationId(systemId)) {
+          continue;
+        }
         final title = notification.title?.trim() ?? '';
         final body = (notification.body ?? notification.bigText)?.trim() ?? '';
         await NotificationInboxService().record(
