@@ -10,7 +10,7 @@ import 'package:saxatsavita_flutter/quiz/quiz_option_distinctness.dart';
 void main() {
   test('future daily packs stay distinct and keep their marked answer', () {
     final start = DateTime(2026, 10, 24);
-    final end = DateTime(2026, 12, 31);
+    final end = DateTime(2027, 1, 31);
     final packs = <String, List<DailyQuizQuestion>>{};
     for (
       var day = start;
@@ -31,7 +31,7 @@ void main() {
       expect(questions, hasLength(5), reason: name);
       packs[name] = questions;
     }
-    expect(packs, hasLength(69));
+    expect(packs, hasLength(100));
 
     final bank =
         jsonDecode(File('scripts/daily_quizzes/_bank.json').readAsStringSync())
@@ -50,7 +50,19 @@ void main() {
           greaterThan(8),
           reason: entry.key,
         );
-        expect(asks.hasMatch(question.prompt), isTrue, reason: question.prompt);
+        if (entry.key.startsWith('2027-01/')) {
+          expect(
+            '______'.allMatches(question.prompt),
+            hasLength(1),
+            reason: question.prompt,
+          );
+        } else {
+          expect(
+            asks.hasMatch(question.prompt),
+            isTrue,
+            reason: question.prompt,
+          );
+        }
         expect(
           question.options,
           hasLength(DailyQuizQuestionSelection.optionCount),
@@ -149,6 +161,35 @@ void main() {
     expect(
       marked('2026-11/23.json', 'ભગવાનની મોટ્યપ જાણવાનું મૂળ તત્ત્વ શું?'),
       'સર્વોપરિ, અસંગી, સમર્થ, સ્વતંત્ર; અગમ સુગમ થયા',
+    );
+    expect(
+      marked(
+        '2027-01/01.json',
+        'અનુક્રમનો કાંઈ મેળ નથી; ભગવાન ______ છે.',
+      ),
+      'સ્વતંત્ર',
+    );
+    expect(
+      marked('2027-01/01.json', 'આપણે એને સંભારીએ તો ______.'),
+      'ઈ આપણને સંભારે',
+    );
+    expect(
+      marked(
+        '2027-01/01.json',
+        'સુખનું ઠેકાણું અને ભાગવાની બારી તો એક ______ જ છે.',
+      ),
+      'સારા સાધુનો સંગ',
+    );
+    expect(
+      marked('2027-01/02.json', 'પસ્તાવો ન થાય ઈ ______ છે.'),
+      'ભગવાનનું સુખ',
+    );
+    expect(
+      marked(
+        '2027-01/01.json',
+        'દેહ તે હું નહીં એમ ______ ભજન કરવું.',
+      ),
+      'આઠોપોર',
     );
   });
 }
