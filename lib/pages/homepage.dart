@@ -30,8 +30,8 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
   bool _isOffline = false;
   bool _showDailyQuiz = true;
   late final Connectivity _connectivity;
-  late final Stream<dynamic> _connectivityStream;
-  late final StreamSubscription<dynamic> _connectivitySubscription;
+  late final StreamSubscription<List<ConnectivityResult>>
+  _connectivitySubscription;
   late final DailyQuizService _dailyQuizService;
 
   @override
@@ -54,36 +54,31 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
     });
 
     _connectivity = Connectivity();
-    _connectivityStream = _connectivity.onConnectivityChanged;
-    _connectivitySubscription = _connectivityStream.listen((event) {
-      ConnectivityResult result;
-      if (event is ConnectivityResult) {
-        result = event;
-      } else if (event is List &&
-          event.isNotEmpty &&
-          event.first is ConnectivityResult) {
-        result = event.first as ConnectivityResult;
-      } else {
-        result = ConnectivityResult.none;
-      }
-
-      final offline = result == ConnectivityResult.none;
-      if (offline != _isOffline && mounted) {
-        setState(() {
-          _isOffline = offline;
-        });
-      }
+    _connectivitySubscription = _connectivity.onConnectivityChanged.listen((
+      results,
+    ) {
+      _updateOfflineStatus(results);
     });
     _checkInitialConnectivity();
   }
 
-  Future<void> _checkInitialConnectivity() async {
-    final result = await _connectivity.checkConnectivity();
-    if (mounted) {
+  bool _isOfflineResult(List<ConnectivityResult> results) {
+    return results.isEmpty ||
+        results.every((result) => result == ConnectivityResult.none);
+  }
+
+  void _updateOfflineStatus(List<ConnectivityResult> results) {
+    final offline = _isOfflineResult(results);
+    if (offline != _isOffline && mounted) {
       setState(() {
-        _isOffline = result == ConnectivityResult.none;
+        _isOffline = offline;
       });
     }
+  }
+
+  Future<void> _checkInitialConnectivity() async {
+    final results = await _connectivity.checkConnectivity();
+    _updateOfflineStatus(results);
   }
 
   Future<void> _checkProfileAndNavigate() async {
@@ -173,19 +168,6 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
                   ),
                 );
               },
-            )
-          else
-            IconButton(
-              icon: Icon(Icons.wifi, color: Colors.green.shade400),
-              tooltip: AppLocalizations.of(context)!.online,
-              onPressed: () {
-                ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(
-                    content: Text(AppLocalizations.of(context)!.onlineMessage),
-                    backgroundColor: Colors.green.shade300,
-                  ),
-                );
-              },
             ),
           IconButton(
             icon: const Icon(Icons.info),
@@ -208,6 +190,7 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
           DrawerItem.haribhakts,
           DrawerItem.readingPlans,
           DrawerItem.readingHistory,
+          DrawerItem.recap,
           DrawerItem.quotesImageGenerator,
           DrawerItem.savedSuvichars,
           DrawerItem.profile,

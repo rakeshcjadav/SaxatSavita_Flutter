@@ -196,6 +196,11 @@ class DailyQuizService {
     return null;
   }
 
+  Future<List<DailyQuizResult>> allResults() async {
+    await _ensureResults();
+    return List<DailyQuizResult>.from(_results ?? const <DailyQuizResult>[]);
+  }
+
   Future<int> currentStreak() async {
     await _ensureResults();
     final completed =

@@ -2324,4 +2324,288 @@ class AppLocalizationsGu extends AppLocalizations {
 
   @override
   String get notifications_empty => 'તાજેતરની કોઈ નોટિફિકેશન નથી';
+
+  @override
+  String get recap => 'સારાંશ';
+
+  @override
+  String get recap_month => 'મહિનાનો સારાંશ';
+
+  @override
+  String get recap_year => 'વર્ષનો સારાંશ';
+
+  @override
+  String get recap_month_tab => 'મહિનો';
+
+  @override
+  String get recap_year_tab => 'વર્ષ';
+
+  @override
+  String get recap_empty => 'આ સમયગાળામાં કોઈ પ્રવૃત્તિ નથી';
+
+  @override
+  String get recap_empty_hint =>
+      'કિરણ વાંચો અથવા ક્વિઝ લો, પછી તમારો સારાંશ જોવા પાછા આવો.';
+
+  @override
+  String get recap_reading => 'વાંચન';
+
+  @override
+  String get recap_sessions => 'સત્રો';
+
+  @override
+  String get recap_minutes => 'મિનિટ';
+
+  @override
+  String get recap_unique_kirans => 'વાંચેલાં કિરણો';
+
+  @override
+  String get recap_days_read => 'વાંચનના દિવસો';
+
+  @override
+  String get recap_longest_streak => 'સૌથી લાંબી શ્રેણી';
+
+  @override
+  String get recap_highlights => 'મુખ્ય વાતો';
+
+  @override
+  String get recap_most_read_kiran => 'સૌથી વધુ વાંચેલું કિરણ';
+
+  @override
+  String get recap_top_part => 'મુખ્ય ભાગ';
+
+  @override
+  String get recap_top_time => 'પસંદગીનો સમય';
+
+  @override
+  String get recap_daily_quiz => 'દૈનિક ક્વિઝ';
+
+  @override
+  String get recap_daily_quiz_days => 'ક્વિઝના દિવસો';
+
+  @override
+  String get recap_daily_quiz_average => 'સરેરાશ સ્કોર';
+
+  @override
+  String get recap_daily_quiz_points => 'ક્વિઝ પોઈન્ટ';
+
+  @override
+  String get recap_daily_quiz_streak => 'શ્રેષ્ઠ ક્વિઝ શ્રેણી';
+
+  @override
+  String get recap_kiran_quiz => 'કિરણ ક્વિઝ';
+
+  @override
+  String get recap_kiran_quizzes => 'પૂર્ણ ક્વિઝ';
+
+  @override
+  String get recap_kiran_quiz_points => 'કિરણ ક્વિઝ પોઈન્ટ';
+
+  @override
+  String get recap_plan_goal_days => 'યોજનાના લક્ષ્ય દિવસો';
+
+  @override
+  String get recap_suvichars => 'સાચવેલા સુવિચાર';
+
+  @override
+  String get recap_chart_title => 'દૈનિક વાંચન મિનિટ';
+
+  @override
+  String get recap_share => 'સારાંશ શેર કરો';
+
+  @override
+  String get recap_save => 'છબી સાચવો';
+
+  @override
+  String get recap_share_text => 'મારો સાક્ષાત્ સવિતા સારાંશ';
+
+  @override
+  String get recap_ready_title_month => 'તમારો મહિનાનો સારાંશ તૈયાર છે';
+
+  @override
+  String get recap_ready_title_year => 'તમારો વર્ષનો સારાંશ તૈયાર છે';
+
+  @override
+  String get recap_ready_body_month =>
+      'ગયા મહિને તમે કેવું વાંચ્યું અને શીખ્યા તે જુઓ.';
+
+  @override
+  String get recap_ready_body_year =>
+      'ગયા વર્ષે તમે કેવું વાંચ્યું અને શીખ્યા તે જુઓ.';
+
+  @override
+  String get recap_dashboard_title => 'તમારો સારાંશ તૈયાર છે';
+
+  @override
+  String get recap_dashboard_body =>
+      'તમારો તાજેતરનો મહિના અથવા વર્ષનો સારાંશ ખોલો.';
+
+  @override
+  String get recap_open => 'સારાંશ ખોલો';
+
+  @override
+  String recap_part_label(int part) {
+    return 'ભાગ $part';
+  }
+
+  @override
+  String get recap_time_morning => 'સવાર';
+
+  @override
+  String get recap_time_afternoon => 'બપોર';
+
+  @override
+  String get recap_time_evening => 'સાંજ';
+
+  @override
+  String get recap_time_night => 'રાત્રિ';
+
+  @override
+  String recap_share_kirans(int count) {
+    return '$count કિરણો';
+  }
+
+  @override
+  String recap_share_minutes(int count) {
+    return '$count મિનિટ';
+  }
+
+  @override
+  String recap_share_streak(int count) {
+    return '$count દિવસની શ્રેણી';
+  }
+
+  @override
+  String recap_share_quiz_days(int count) {
+    return '$count ક્વિઝ દિવસો';
+  }
+
+  @override
+  String get recap_year_hero_title => 'વાંચનનું તમારું વર્ષ';
+
+  @override
+  String get recap_year_hero_subtitle => 'સાક્ષાત્ સવિતા સાથેનું વર્ષ';
+
+  @override
+  String get recap_style_title => 'તમારી વાંચન શૈલી';
+
+  @override
+  String get recap_style_morning => 'તમે સવારના વાચક છો';
+
+  @override
+  String get recap_style_afternoon => 'તમે બપોરના વાચક છો';
+
+  @override
+  String get recap_style_evening => 'તમે સાંજના વાચક છો';
+
+  @override
+  String get recap_style_night => 'તમે રાત્રિના વાચક છો';
+
+  @override
+  String recap_style_explorer(int count) {
+    return 'આ વર્ષે તમે $count કિરણો વાંચ્યાં';
+  }
+
+  @override
+  String recap_style_steady(int count) {
+    return 'તમે $count દિવસ પાછા આવ્યા';
+  }
+
+  @override
+  String get recap_featured_kiran => 'જે કિરણ પર તમે વારંવાર પાછા આવ્યા';
+
+  @override
+  String recap_returned_times(int count) {
+    return '$count વાર વાંચ્યું';
+  }
+
+  @override
+  String recap_kiran_place(String place) {
+    return '$placeમાં કહેવાયેલું';
+  }
+
+  @override
+  String get recap_top_kirans => 'જે કિરણો તમારી સાથે રહ્યાં';
+
+  @override
+  String get recap_parts_journey => 'તમે જે ભાગોમાંથી પસાર થયા';
+
+  @override
+  String get recap_year_journey => 'મહિનાઓમાં તમારું વર્ષ';
+
+  @override
+  String get recap_best_month => 'સૌથી મજબૂત મહિનો';
+
+  @override
+  String get recap_avg_session => 'સરેરાશ બેઠક';
+
+  @override
+  String get recap_first_kiran => 'આ વર્ષનું પહેલું કિરણ';
+
+  @override
+  String get recap_last_kiran => 'આ વર્ષનું તાજેતરનું કિરણ';
+
+  @override
+  String recap_parts_explored(int count) {
+    return '$count ભાગ';
+  }
+
+  @override
+  String get recap_image_saved => 'સારાંશની છબી ગેલેરીમાં સાચવી';
+
+  @override
+  String get recap_month_hero_title => 'વાંચનનો તમારો મહિનો';
+
+  @override
+  String recap_style_explorer_month(int count) {
+    return 'આ મહિને તમે $count કિરણો વાંચ્યાં';
+  }
+
+  @override
+  String get recap_month_journey => 'દિવસોમાં તમારો મહિનો';
+
+  @override
+  String get recap_best_day => 'સૌથી મજબૂત દિવસ';
+
+  @override
+  String get recap_first_kiran_month => 'આ મહિનાનું પહેલું કિરણ';
+
+  @override
+  String get recap_last_kiran_month => 'આ મહિનાનું તાજેતરનું કિરણ';
+
+  @override
+  String get recap_mood_january => 'નવા વર્ષની શરૂઆતમાં વાંચન';
+
+  @override
+  String get recap_mood_february => 'શાંત શિયાળાનું વાંચન';
+
+  @override
+  String get recap_mood_march => 'વસંત સાથે વાંચન';
+
+  @override
+  String get recap_mood_april => 'નવી શરૂઆતનો મહિનો';
+
+  @override
+  String get recap_mood_may => 'ઉનાળાના વાંચનના દિવસો';
+
+  @override
+  String get recap_mood_june => 'ચોમાસાની શરૂઆત';
+
+  @override
+  String get recap_mood_july => 'વરસાદી દિવસોનું વાંચન';
+
+  @override
+  String get recap_mood_august => 'ભક્તિનો મહિનો';
+
+  @override
+  String get recap_mood_september => 'શરદની શરૂઆતનું વાંચન';
+
+  @override
+  String get recap_mood_october => 'ઉત્સવની રોશની અને વાંચન';
+
+  @override
+  String get recap_mood_november => 'દિવાળીની રોશનીમાં વાંચન';
+
+  @override
+  String get recap_mood_december => 'કિરણો સાથે વર્ષની પૂર્ણાહુતિ';
 }

@@ -60,6 +60,14 @@ void main() {
       notificationDaysPastTrayRetention(today).first,
       DateTime(2026, 11, 27),
     );
+    expect(
+      recapMonthNotificationIdFor(friday),
+      isNot(shownReadingPlanNotificationIdFor(friday)),
+    );
+    expect(
+      recapYearNotificationIdFor(friday),
+      isNot(recapMonthNotificationIdFor(friday)),
+    );
   });
 
   test(

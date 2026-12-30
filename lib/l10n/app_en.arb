@@ -1252,5 +1252,146 @@
     "push_show_test_notification": "Show test notification",
     "push_test_notification_sent": "Test notification sent on this phone",
     "notifications": "Notifications",
-    "notifications_empty": "No recent notifications"
+    "notifications_empty": "No recent notifications",
+    "recap": "Recap",
+    "recap_month": "Month recap",
+    "recap_year": "Year recap",
+    "recap_month_tab": "Month",
+    "recap_year_tab": "Year",
+    "recap_empty": "No activity in this period",
+    "recap_empty_hint": "Read a kiran or take a quiz, then come back to see your recap.",
+    "recap_reading": "Reading",
+    "recap_sessions": "Sessions",
+    "recap_minutes": "Minutes",
+    "recap_unique_kirans": "Kirans read",
+    "recap_days_read": "Days read",
+    "recap_longest_streak": "Longest streak",
+    "recap_highlights": "Highlights",
+    "recap_most_read_kiran": "Most-read kiran",
+    "recap_top_part": "Top part",
+    "recap_top_time": "Favourite time",
+    "recap_daily_quiz": "Daily quiz",
+    "recap_daily_quiz_days": "Quiz days",
+    "recap_daily_quiz_average": "Average score",
+    "recap_daily_quiz_points": "Quiz points",
+    "recap_daily_quiz_streak": "Best quiz streak",
+    "recap_kiran_quiz": "Kiran quizzes",
+    "recap_kiran_quizzes": "Quizzes completed",
+    "recap_kiran_quiz_points": "Kiran quiz points",
+    "recap_plan_goal_days": "Plan goal days",
+    "recap_suvichars": "Suvichars saved",
+    "recap_chart_title": "Daily reading minutes",
+    "recap_share": "Share recap",
+    "recap_save": "Save image",
+    "recap_share_text": "My Sakshat Savita recap",
+    "recap_ready_title_month": "Your month recap is ready",
+    "recap_ready_title_year": "Your year recap is ready",
+    "recap_ready_body_month": "See how you read and learned last month.",
+    "recap_ready_body_year": "See how you read and learned last year.",
+    "recap_dashboard_title": "Your recap is ready",
+    "recap_dashboard_body": "Open your latest month or year recap.",
+    "recap_open": "Open recap",
+    "recap_part_label": "Part {part}",
+    "@recap_part_label": {
+        "placeholders": {
+            "part": { "type": "int" }
+        }
+    },
+    "recap_time_morning": "Morning",
+    "recap_time_afternoon": "Afternoon",
+    "recap_time_evening": "Evening",
+    "recap_time_night": "Night",
+    "recap_share_kirans": "{count} kirans",
+    "@recap_share_kirans": {
+        "placeholders": {
+            "count": { "type": "int" }
+        }
+    },
+    "recap_share_minutes": "{count} minutes",
+    "@recap_share_minutes": {
+        "placeholders": {
+            "count": { "type": "int" }
+        }
+    },
+    "recap_share_streak": "{count} day streak",
+    "@recap_share_streak": {
+        "placeholders": {
+            "count": { "type": "int" }
+        }
+    },
+    "recap_share_quiz_days": "{count} quiz days",
+    "@recap_share_quiz_days": {
+        "placeholders": {
+            "count": { "type": "int" }
+        }
+    },
+    "recap_year_hero_title": "Your year of reading",
+    "recap_year_hero_subtitle": "A year with Sakshat Savita",
+    "recap_style_title": "Your reading style",
+    "recap_style_morning": "You are a morning reader",
+    "recap_style_afternoon": "You are an afternoon reader",
+    "recap_style_evening": "You are an evening reader",
+    "recap_style_night": "You are a night reader",
+    "recap_style_explorer": "You explored {count} kirans this year",
+    "@recap_style_explorer": {
+        "placeholders": {
+            "count": { "type": "int" }
+        }
+    },
+    "recap_style_steady": "You came back on {count} days",
+    "@recap_style_steady": {
+        "placeholders": {
+            "count": { "type": "int" }
+        }
+    },
+    "recap_featured_kiran": "The kiran you returned to",
+    "recap_returned_times": "Read {count} times",
+    "@recap_returned_times": {
+        "placeholders": {
+            "count": { "type": "int" }
+        }
+    },
+    "recap_kiran_place": "Spoken in {place}",
+    "@recap_kiran_place": {
+        "placeholders": {
+            "place": { "type": "String" }
+        }
+    },
+    "recap_top_kirans": "Kirans that stayed with you",
+    "recap_parts_journey": "Parts you walked through",
+    "recap_year_journey": "Your year in months",
+    "recap_best_month": "Strongest month",
+    "recap_avg_session": "Average sitting",
+    "recap_first_kiran": "First kiran this year",
+    "recap_last_kiran": "Latest kiran this year",
+    "recap_parts_explored": "{count} parts",
+    "@recap_parts_explored": {
+        "placeholders": {
+            "count": { "type": "int" }
+        }
+    },
+    "recap_image_saved": "Recap image saved to gallery",
+    "recap_month_hero_title": "Your month of reading",
+    "recap_style_explorer_month": "You explored {count} kirans this month",
+    "@recap_style_explorer_month": {
+        "placeholders": {
+            "count": { "type": "int" }
+        }
+    },
+    "recap_month_journey": "Your month in days",
+    "recap_best_day": "Strongest day",
+    "recap_first_kiran_month": "First kiran this month",
+    "recap_last_kiran_month": "Latest kiran this month",
+    "recap_mood_january": "A new year of reading",
+    "recap_mood_february": "Quiet winter reading",
+    "recap_mood_march": "Reading into spring",
+    "recap_mood_april": "A month of fresh starts",
+    "recap_mood_may": "Summer reading days",
+    "recap_mood_june": "Monsoon begins",
+    "recap_mood_july": "Reading through the rains",
+    "recap_mood_august": "A month of devotion",
+    "recap_mood_september": "Early autumn reading",
+    "recap_mood_october": "Festival lights and reading",
+    "recap_mood_november": "Reading in Diwali glow",
+    "recap_mood_december": "Closing the year with kirans"
 }

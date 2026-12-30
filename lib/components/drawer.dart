@@ -20,6 +20,7 @@ enum DrawerItem {
   haribhakts,
   readingPlans,
   readingHistory,
+  recap,
   quotesImageGenerator,
   savedSuvichars,
   profile,
@@ -344,6 +345,14 @@ class _DrawerState extends State<MyDrawer> {
         onTap: () {
           Navigator.pop(context);
           Navigator.pushNamed(context, '/readinghistory');
+        },
+      ),
+      DrawerItem.recap => ListTile(
+        leading: const Icon(Icons.insights_outlined),
+        title: Text(AppLocalizations.of(context)!.recap, style: textStyle),
+        onTap: () {
+          Navigator.pop(context);
+          Navigator.pushNamed(context, '/recap');
         },
       ),
       DrawerItem.quotesImageGenerator => ListTile(

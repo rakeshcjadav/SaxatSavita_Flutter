@@ -7,7 +7,7 @@
 [![Flutter](https://img.shields.io/badge/Flutter-3.7.2+-blue.svg)](https://flutter.dev)
 [![Firebase](https://img.shields.io/badge/Firebase-Enabled-orange.svg)](https://firebase.google.com)
 [![License](https://img.shields.io/badge/License-Private-red.svg)]()
-[![Version](https://img.shields.io/badge/Version-2.62.0-green.svg)]()
+[![Version](https://img.shields.io/badge/Version-2.63.0-green.svg)]()
 
 ## 🌟 Overview
 
@@ -224,7 +224,11 @@ For support, feature requests, or bug reports, create an issue in this repositor
 
 ## 🔄 Version History
 
-### Version 2.62.0 (Current)
+### Version 2.63.0 (Current)
+- **Recap**: Monthly and yearly reading recaps can be opened, saved, and shared
+- **Home**: The connectivity icon appears only when the phone is offline
+
+### Version 2.62.0
 - **Updates**: In-app update prompts open as a bottom sheet
 - **Search**: Filter taps show their splash again
 

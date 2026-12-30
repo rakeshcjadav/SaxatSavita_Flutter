@@ -15,7 +15,9 @@ import 'package:saxatsavita_flutter/services/kiran_quiz_service.dart';
 import 'package:saxatsavita_flutter/services/daily_quiz_service.dart';
 import 'package:saxatsavita_flutter/models/daily_quiz_model.dart';
 import 'package:saxatsavita_flutter/models/daily_quiz_leaderboard_model.dart';
+import 'package:saxatsavita_flutter/models/recap_model.dart';
 import 'package:saxatsavita_flutter/services/daily_quiz_leaderboard_service.dart';
+import 'package:saxatsavita_flutter/services/recap_service.dart';
 import 'package:saxatsavita_flutter/widgets/daily_quiz_leaderboard_tile.dart';
 
 class DashboardPage extends StatefulWidget {
@@ -39,12 +41,14 @@ class _DashboardPageState extends State<DashboardPage> {
   int _dailyQuizStreak = 0;
   DailyQuizLeaderboardSnapshot _dailyLeaderboard =
       DailyQuizLeaderboardSnapshot.unsignedIn;
+  RecapPeriod? _readyRecap;
 
   @override
   void initState() {
     super.initState();
     AnalyticsService().logScreenView(screenName: 'dashboard_page');
     _loadDashboardData();
+    _loadReadyRecap();
   }
 
   Future<void> _loadDashboardData() async {
@@ -87,6 +91,7 @@ class _DashboardPageState extends State<DashboardPage> {
           _isLoading = false;
         });
       }
+      _loadReadyRecap();
     } catch (e) {
       debugPrint('Error loading dashboard data: $e');
       if (mounted) setState(() => _isLoading = false);
@@ -112,6 +117,10 @@ class _DashboardPageState extends State<DashboardPage> {
                     if (_dailyQuizEnabled) ...[
                       const SizedBox(height: 8),
                       _buildDailyQuizCard(),
+                      const SizedBox(height: 8),
+                    ],
+                    if (_readyRecap != null) ...[
+                      _buildRecapReadyCard(),
                       const SizedBox(height: 8),
                     ],
                     _buildStreakCard(),
@@ -154,6 +163,7 @@ class _DashboardPageState extends State<DashboardPage> {
           DrawerItem.haribhakts,
           DrawerItem.readingPlans,
           DrawerItem.readingHistory,
+          DrawerItem.recap,
           DrawerItem.quotesImageGenerator,
           DrawerItem.savedSuvichars,
           DrawerItem.profile,
@@ -237,6 +247,57 @@ class _DashboardPageState extends State<DashboardPage> {
               ],
             ),
           ),
+        ],
+      ),
+    );
+  }
+
+  Future<void> _loadReadyRecap() async {
+    try {
+      final period = await RecapService().readyUnseenPeriod();
+      if (mounted) setState(() => _readyRecap = period);
+    } catch (e) {
+      debugPrint('Error loading ready recap: $e');
+    }
+  }
+
+  Future<void> _openReadyRecap() async {
+    final period = _readyRecap;
+    if (period == null) return;
+    await Navigator.of(
+      context,
+    ).pushNamed('/recap', arguments: RecapLaunchArgs(period: period));
+    if (mounted) _loadReadyRecap();
+  }
+
+  Widget _buildRecapReadyCard() {
+    final l10n = AppLocalizations.of(context)!;
+    return DashboardOutlinedCard(
+      onTap: _openReadyRecap,
+      child: Row(
+        children: [
+          Icon(
+            Icons.insights_outlined,
+            color: Theme.of(context).colorScheme.primary,
+            size: 32,
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  l10n.recap_dashboard_title,
+                  style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+                const SizedBox(height: 4),
+                Text(l10n.recap_dashboard_body),
+              ],
+            ),
+          ),
+          TextButton(onPressed: _openReadyRecap, child: Text(l10n.recap_open)),
         ],
       ),
     );
@@ -1037,6 +1098,10 @@ class _DashboardPageState extends State<DashboardPage> {
                     if (_dailyQuizEnabled) ...[
                       const SizedBox(height: 12),
                       _buildDailyQuizCard(),
+                    ],
+                    if (_readyRecap != null) ...[
+                      const SizedBox(height: 12),
+                      _buildRecapReadyCard(),
                     ],
                     const SizedBox(height: 12),
                     _buildQuickActionsGrid(),

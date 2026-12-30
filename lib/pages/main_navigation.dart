@@ -41,6 +41,7 @@ class _MainNavigationState extends State<MainNavigation>
 
   Future<void> _initDailyQuizNotifications() async {
     await NotificationService().ensureDailyQuizReminderScheduled();
+    await NotificationService().ensureRecapNotificationsScheduled();
     if (!mounted) return;
     WidgetsBinding.instance.addPostFrameCallback((_) {
       unawaited(NotificationService().consumePendingLaunchRoute());
@@ -86,6 +87,7 @@ class _MainNavigationState extends State<MainNavigation>
                   DrawerItem.haribhakts,
                   DrawerItem.readingPlans,
                   DrawerItem.readingHistory,
+                  DrawerItem.recap,
                   DrawerItem.quotesImageGenerator,
                   DrawerItem.savedSuvichars,
                   DrawerItem.profile,

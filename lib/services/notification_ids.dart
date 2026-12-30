@@ -12,6 +12,8 @@ const int _dailyQuizIdBase = 100000;
 const int _readingPlanIdBase = 200000;
 const int _weeklyReviewIdBase = 300000;
 const int _shownReadingPlanIdBase = 400000;
+const int _recapMonthIdBase = 500000;
+const int _recapYearIdBase = 600000;
 
 final DateTime _notificationEpoch = DateTime.utc(2020, 1, 1);
 
@@ -46,6 +48,12 @@ bool isLegacyReadingPlanNotificationId(int id) {
 
 int shownReadingPlanNotificationIdFor(DateTime day) =>
     _shownReadingPlanIdBase + notificationDayIndex(day);
+
+int recapMonthNotificationIdFor(DateTime day) =>
+    _recapMonthIdBase + notificationDayIndex(day);
+
+int recapYearNotificationIdFor(DateTime day) =>
+    _recapYearIdBase + notificationDayIndex(day);
 
 /// Today and the previous six calendar days stay. Older days are retired.
 bool notificationIsFromLastWeek(DateTime receivedAt, DateTime now) {

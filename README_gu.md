@@ -7,7 +7,7 @@
 [![Flutter](https://img.shields.io/badge/Flutter-3.7.2+-blue.svg)](https://flutter.dev)
 [![Firebase](https://img.shields.io/badge/Firebase-Enabled-orange.svg)](https://firebase.google.com)
 [![License](https://img.shields.io/badge/License-Private-red.svg)]()
-[![Version](https://img.shields.io/badge/Version-2.62.0-green.svg)]()
+[![Version](https://img.shields.io/badge/Version-2.63.0-green.svg)]()
 
 ## 🌟 પરિચય
 
@@ -224,7 +224,11 @@ flutter build ios --release
 
 ## 🔄 આવૃત્તિ ઇતિહાસ
 
-### આવૃત્તિ ૨.૬૨.૦ (હાલની)
+### આવૃત્તિ ૨.૬૩.૦ (હાલની)
+- **સારાંશ**: મહિના અને વર્ષનો વાંચન સારાંશ ખોલી, સાચવી અને શેર કરી શકાય છે
+- **હોમ**: ફોન ઑફલાઇન હોય ત્યારે જ કનેક્શન આઇકન દેખાય છે
+
+### આવૃત્તિ ૨.૬૨.૦
 - **અપડેટ**: એપની અંદરની અપડેટ સૂચના નીચેથી ખૂલતી શીટમાં આવે છે
 - **શોધ**: ફિલ્ટર ટૅપ કરતાં સ્પ્લૅશ ફરી દેખાય છે
 

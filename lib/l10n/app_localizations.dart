@@ -4240,6 +4240,522 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No recent notifications'**
   String get notifications_empty;
+
+  /// No description provided for @recap.
+  ///
+  /// In en, this message translates to:
+  /// **'Recap'**
+  String get recap;
+
+  /// No description provided for @recap_month.
+  ///
+  /// In en, this message translates to:
+  /// **'Month recap'**
+  String get recap_month;
+
+  /// No description provided for @recap_year.
+  ///
+  /// In en, this message translates to:
+  /// **'Year recap'**
+  String get recap_year;
+
+  /// No description provided for @recap_month_tab.
+  ///
+  /// In en, this message translates to:
+  /// **'Month'**
+  String get recap_month_tab;
+
+  /// No description provided for @recap_year_tab.
+  ///
+  /// In en, this message translates to:
+  /// **'Year'**
+  String get recap_year_tab;
+
+  /// No description provided for @recap_empty.
+  ///
+  /// In en, this message translates to:
+  /// **'No activity in this period'**
+  String get recap_empty;
+
+  /// No description provided for @recap_empty_hint.
+  ///
+  /// In en, this message translates to:
+  /// **'Read a kiran or take a quiz, then come back to see your recap.'**
+  String get recap_empty_hint;
+
+  /// No description provided for @recap_reading.
+  ///
+  /// In en, this message translates to:
+  /// **'Reading'**
+  String get recap_reading;
+
+  /// No description provided for @recap_sessions.
+  ///
+  /// In en, this message translates to:
+  /// **'Sessions'**
+  String get recap_sessions;
+
+  /// No description provided for @recap_minutes.
+  ///
+  /// In en, this message translates to:
+  /// **'Minutes'**
+  String get recap_minutes;
+
+  /// No description provided for @recap_unique_kirans.
+  ///
+  /// In en, this message translates to:
+  /// **'Kirans read'**
+  String get recap_unique_kirans;
+
+  /// No description provided for @recap_days_read.
+  ///
+  /// In en, this message translates to:
+  /// **'Days read'**
+  String get recap_days_read;
+
+  /// No description provided for @recap_longest_streak.
+  ///
+  /// In en, this message translates to:
+  /// **'Longest streak'**
+  String get recap_longest_streak;
+
+  /// No description provided for @recap_highlights.
+  ///
+  /// In en, this message translates to:
+  /// **'Highlights'**
+  String get recap_highlights;
+
+  /// No description provided for @recap_most_read_kiran.
+  ///
+  /// In en, this message translates to:
+  /// **'Most-read kiran'**
+  String get recap_most_read_kiran;
+
+  /// No description provided for @recap_top_part.
+  ///
+  /// In en, this message translates to:
+  /// **'Top part'**
+  String get recap_top_part;
+
+  /// No description provided for @recap_top_time.
+  ///
+  /// In en, this message translates to:
+  /// **'Favourite time'**
+  String get recap_top_time;
+
+  /// No description provided for @recap_daily_quiz.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily quiz'**
+  String get recap_daily_quiz;
+
+  /// No description provided for @recap_daily_quiz_days.
+  ///
+  /// In en, this message translates to:
+  /// **'Quiz days'**
+  String get recap_daily_quiz_days;
+
+  /// No description provided for @recap_daily_quiz_average.
+  ///
+  /// In en, this message translates to:
+  /// **'Average score'**
+  String get recap_daily_quiz_average;
+
+  /// No description provided for @recap_daily_quiz_points.
+  ///
+  /// In en, this message translates to:
+  /// **'Quiz points'**
+  String get recap_daily_quiz_points;
+
+  /// No description provided for @recap_daily_quiz_streak.
+  ///
+  /// In en, this message translates to:
+  /// **'Best quiz streak'**
+  String get recap_daily_quiz_streak;
+
+  /// No description provided for @recap_kiran_quiz.
+  ///
+  /// In en, this message translates to:
+  /// **'Kiran quizzes'**
+  String get recap_kiran_quiz;
+
+  /// No description provided for @recap_kiran_quizzes.
+  ///
+  /// In en, this message translates to:
+  /// **'Quizzes completed'**
+  String get recap_kiran_quizzes;
+
+  /// No description provided for @recap_kiran_quiz_points.
+  ///
+  /// In en, this message translates to:
+  /// **'Kiran quiz points'**
+  String get recap_kiran_quiz_points;
+
+  /// No description provided for @recap_plan_goal_days.
+  ///
+  /// In en, this message translates to:
+  /// **'Plan goal days'**
+  String get recap_plan_goal_days;
+
+  /// No description provided for @recap_suvichars.
+  ///
+  /// In en, this message translates to:
+  /// **'Suvichars saved'**
+  String get recap_suvichars;
+
+  /// No description provided for @recap_chart_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily reading minutes'**
+  String get recap_chart_title;
+
+  /// No description provided for @recap_share.
+  ///
+  /// In en, this message translates to:
+  /// **'Share recap'**
+  String get recap_share;
+
+  /// No description provided for @recap_save.
+  ///
+  /// In en, this message translates to:
+  /// **'Save image'**
+  String get recap_save;
+
+  /// No description provided for @recap_share_text.
+  ///
+  /// In en, this message translates to:
+  /// **'My Sakshat Savita recap'**
+  String get recap_share_text;
+
+  /// No description provided for @recap_ready_title_month.
+  ///
+  /// In en, this message translates to:
+  /// **'Your month recap is ready'**
+  String get recap_ready_title_month;
+
+  /// No description provided for @recap_ready_title_year.
+  ///
+  /// In en, this message translates to:
+  /// **'Your year recap is ready'**
+  String get recap_ready_title_year;
+
+  /// No description provided for @recap_ready_body_month.
+  ///
+  /// In en, this message translates to:
+  /// **'See how you read and learned last month.'**
+  String get recap_ready_body_month;
+
+  /// No description provided for @recap_ready_body_year.
+  ///
+  /// In en, this message translates to:
+  /// **'See how you read and learned last year.'**
+  String get recap_ready_body_year;
+
+  /// No description provided for @recap_dashboard_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Your recap is ready'**
+  String get recap_dashboard_title;
+
+  /// No description provided for @recap_dashboard_body.
+  ///
+  /// In en, this message translates to:
+  /// **'Open your latest month or year recap.'**
+  String get recap_dashboard_body;
+
+  /// No description provided for @recap_open.
+  ///
+  /// In en, this message translates to:
+  /// **'Open recap'**
+  String get recap_open;
+
+  /// No description provided for @recap_part_label.
+  ///
+  /// In en, this message translates to:
+  /// **'Part {part}'**
+  String recap_part_label(int part);
+
+  /// No description provided for @recap_time_morning.
+  ///
+  /// In en, this message translates to:
+  /// **'Morning'**
+  String get recap_time_morning;
+
+  /// No description provided for @recap_time_afternoon.
+  ///
+  /// In en, this message translates to:
+  /// **'Afternoon'**
+  String get recap_time_afternoon;
+
+  /// No description provided for @recap_time_evening.
+  ///
+  /// In en, this message translates to:
+  /// **'Evening'**
+  String get recap_time_evening;
+
+  /// No description provided for @recap_time_night.
+  ///
+  /// In en, this message translates to:
+  /// **'Night'**
+  String get recap_time_night;
+
+  /// No description provided for @recap_share_kirans.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} kirans'**
+  String recap_share_kirans(int count);
+
+  /// No description provided for @recap_share_minutes.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} minutes'**
+  String recap_share_minutes(int count);
+
+  /// No description provided for @recap_share_streak.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} day streak'**
+  String recap_share_streak(int count);
+
+  /// No description provided for @recap_share_quiz_days.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} quiz days'**
+  String recap_share_quiz_days(int count);
+
+  /// No description provided for @recap_year_hero_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Your year of reading'**
+  String get recap_year_hero_title;
+
+  /// No description provided for @recap_year_hero_subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'A year with Sakshat Savita'**
+  String get recap_year_hero_subtitle;
+
+  /// No description provided for @recap_style_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Your reading style'**
+  String get recap_style_title;
+
+  /// No description provided for @recap_style_morning.
+  ///
+  /// In en, this message translates to:
+  /// **'You are a morning reader'**
+  String get recap_style_morning;
+
+  /// No description provided for @recap_style_afternoon.
+  ///
+  /// In en, this message translates to:
+  /// **'You are an afternoon reader'**
+  String get recap_style_afternoon;
+
+  /// No description provided for @recap_style_evening.
+  ///
+  /// In en, this message translates to:
+  /// **'You are an evening reader'**
+  String get recap_style_evening;
+
+  /// No description provided for @recap_style_night.
+  ///
+  /// In en, this message translates to:
+  /// **'You are a night reader'**
+  String get recap_style_night;
+
+  /// No description provided for @recap_style_explorer.
+  ///
+  /// In en, this message translates to:
+  /// **'You explored {count} kirans this year'**
+  String recap_style_explorer(int count);
+
+  /// No description provided for @recap_style_steady.
+  ///
+  /// In en, this message translates to:
+  /// **'You came back on {count} days'**
+  String recap_style_steady(int count);
+
+  /// No description provided for @recap_featured_kiran.
+  ///
+  /// In en, this message translates to:
+  /// **'The kiran you returned to'**
+  String get recap_featured_kiran;
+
+  /// No description provided for @recap_returned_times.
+  ///
+  /// In en, this message translates to:
+  /// **'Read {count} times'**
+  String recap_returned_times(int count);
+
+  /// No description provided for @recap_kiran_place.
+  ///
+  /// In en, this message translates to:
+  /// **'Spoken in {place}'**
+  String recap_kiran_place(String place);
+
+  /// No description provided for @recap_top_kirans.
+  ///
+  /// In en, this message translates to:
+  /// **'Kirans that stayed with you'**
+  String get recap_top_kirans;
+
+  /// No description provided for @recap_parts_journey.
+  ///
+  /// In en, this message translates to:
+  /// **'Parts you walked through'**
+  String get recap_parts_journey;
+
+  /// No description provided for @recap_year_journey.
+  ///
+  /// In en, this message translates to:
+  /// **'Your year in months'**
+  String get recap_year_journey;
+
+  /// No description provided for @recap_best_month.
+  ///
+  /// In en, this message translates to:
+  /// **'Strongest month'**
+  String get recap_best_month;
+
+  /// No description provided for @recap_avg_session.
+  ///
+  /// In en, this message translates to:
+  /// **'Average sitting'**
+  String get recap_avg_session;
+
+  /// No description provided for @recap_first_kiran.
+  ///
+  /// In en, this message translates to:
+  /// **'First kiran this year'**
+  String get recap_first_kiran;
+
+  /// No description provided for @recap_last_kiran.
+  ///
+  /// In en, this message translates to:
+  /// **'Latest kiran this year'**
+  String get recap_last_kiran;
+
+  /// No description provided for @recap_parts_explored.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} parts'**
+  String recap_parts_explored(int count);
+
+  /// No description provided for @recap_image_saved.
+  ///
+  /// In en, this message translates to:
+  /// **'Recap image saved to gallery'**
+  String get recap_image_saved;
+
+  /// No description provided for @recap_month_hero_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Your month of reading'**
+  String get recap_month_hero_title;
+
+  /// No description provided for @recap_style_explorer_month.
+  ///
+  /// In en, this message translates to:
+  /// **'You explored {count} kirans this month'**
+  String recap_style_explorer_month(int count);
+
+  /// No description provided for @recap_month_journey.
+  ///
+  /// In en, this message translates to:
+  /// **'Your month in days'**
+  String get recap_month_journey;
+
+  /// No description provided for @recap_best_day.
+  ///
+  /// In en, this message translates to:
+  /// **'Strongest day'**
+  String get recap_best_day;
+
+  /// No description provided for @recap_first_kiran_month.
+  ///
+  /// In en, this message translates to:
+  /// **'First kiran this month'**
+  String get recap_first_kiran_month;
+
+  /// No description provided for @recap_last_kiran_month.
+  ///
+  /// In en, this message translates to:
+  /// **'Latest kiran this month'**
+  String get recap_last_kiran_month;
+
+  /// No description provided for @recap_mood_january.
+  ///
+  /// In en, this message translates to:
+  /// **'A new year of reading'**
+  String get recap_mood_january;
+
+  /// No description provided for @recap_mood_february.
+  ///
+  /// In en, this message translates to:
+  /// **'Quiet winter reading'**
+  String get recap_mood_february;
+
+  /// No description provided for @recap_mood_march.
+  ///
+  /// In en, this message translates to:
+  /// **'Reading into spring'**
+  String get recap_mood_march;
+
+  /// No description provided for @recap_mood_april.
+  ///
+  /// In en, this message translates to:
+  /// **'A month of fresh starts'**
+  String get recap_mood_april;
+
+  /// No description provided for @recap_mood_may.
+  ///
+  /// In en, this message translates to:
+  /// **'Summer reading days'**
+  String get recap_mood_may;
+
+  /// No description provided for @recap_mood_june.
+  ///
+  /// In en, this message translates to:
+  /// **'Monsoon begins'**
+  String get recap_mood_june;
+
+  /// No description provided for @recap_mood_july.
+  ///
+  /// In en, this message translates to:
+  /// **'Reading through the rains'**
+  String get recap_mood_july;
+
+  /// No description provided for @recap_mood_august.
+  ///
+  /// In en, this message translates to:
+  /// **'A month of devotion'**
+  String get recap_mood_august;
+
+  /// No description provided for @recap_mood_september.
+  ///
+  /// In en, this message translates to:
+  /// **'Early autumn reading'**
+  String get recap_mood_september;
+
+  /// No description provided for @recap_mood_october.
+  ///
+  /// In en, this message translates to:
+  /// **'Festival lights and reading'**
+  String get recap_mood_october;
+
+  /// No description provided for @recap_mood_november.
+  ///
+  /// In en, this message translates to:
+  /// **'Reading in Diwali glow'**
+  String get recap_mood_november;
+
+  /// No description provided for @recap_mood_december.
+  ///
+  /// In en, this message translates to:
+  /// **'Closing the year with kirans'**
+  String get recap_mood_december;
 }
 
 class _AppLocalizationsDelegate

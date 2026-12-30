@@ -64,6 +64,11 @@ class KiranQuizService {
     return null;
   }
 
+  Future<List<KiranQuizResult>> allResults() async {
+    await _ensureResults();
+    return List<KiranQuizResult>.from(_results ?? const <KiranQuizResult>[]);
+  }
+
   Future<bool> hasScoredAttempt(int part, int kiranIndex) async {
     return await resultFor(part, kiranIndex) != null;
   }

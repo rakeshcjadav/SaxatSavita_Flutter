@@ -11,10 +11,12 @@ import 'package:saxatsavita_flutter/helpers/open_kiran.dart';
 import 'package:saxatsavita_flutter/helpers/reading_plan_schedule.dart';
 import 'package:saxatsavita_flutter/l10n/app_localizations.dart';
 import 'package:saxatsavita_flutter/models/reading_plan_model.dart';
+import 'package:saxatsavita_flutter/models/recap_model.dart';
 import 'package:saxatsavita_flutter/services/navigationservice.dart';
 import 'package:saxatsavita_flutter/services/notification_ids.dart';
 import 'package:saxatsavita_flutter/services/notification_inbox_service.dart';
 import 'package:saxatsavita_flutter/services/daily_quiz_service.dart';
+import 'package:saxatsavita_flutter/services/recap_service.dart';
 import 'package:timezone/timezone.dart' as tz;
 import 'package:timezone/data/latest.dart' as tz;
 
@@ -167,6 +169,7 @@ class NotificationService {
   static const String _goalAchievedChannelId = 'goal_achieved';
   static const String _motivationChannelId = 'motivation';
   static const String _dailyQuizChannelId = 'daily_quiz';
+  static const String _recapChannelId = 'recap';
   static const int dailyQuizNotificationId = legacyDailyQuizNotificationId;
   static const String dailyQuizPayload = 'daily_quiz';
   static const int readingPlanReminderIdBase = legacyReadingPlanReminderIdBase;
@@ -186,6 +189,7 @@ class NotificationService {
   String? _fcmToken;
   String? _installationId;
   String? _pendingNamedRoute;
+  Object? _pendingNamedRouteArgs;
   DateTime? _lastNamedRouteNav;
   bool _capturedLaunchPayload = false;
   bool _readyForNamedRoutes = false;
@@ -301,6 +305,13 @@ class NotificationService {
     if (payload == dailyQuizPayload ||
         (payload != null && payload.startsWith('daily_quiz'))) {
       _pendingNamedRoute = '/daily-quiz';
+      _pendingNamedRouteArgs = null;
+      return;
+    }
+    final recapArgs = RecapLaunchArgs.fromPayload(payload);
+    if (recapArgs != null) {
+      _pendingNamedRoute = '/recap';
+      _pendingNamedRouteArgs = recapArgs;
     }
   }
 
@@ -372,6 +383,20 @@ class NotificationService {
           _dailyQuizChannelId,
           'Daily Quiz',
           description: 'Daily quiz reminder',
+          importance: Importance.high,
+          enableVibration: true,
+          playSound: true,
+          showBadge: true,
+          enableLights: true,
+          ledColor: Colors.deepOrange,
+        ),
+      );
+
+      await androidPlugin.createNotificationChannel(
+        AndroidNotificationChannel(
+          _recapChannelId,
+          'Recap',
+          description: 'Month and year recap reminders',
           importance: Importance.high,
           enableVibration: true,
           playSound: true,
@@ -948,6 +973,148 @@ class NotificationService {
     await scheduleDailyQuizReminder(hour: time.hour, minute: time.minute);
   }
 
+  Future<void> ensureRecapNotificationsScheduled() async {
+    if (kIsWeb) return;
+    await initialize();
+    await _scheduleNextMonthRecap();
+    await _scheduleNextYearRecap();
+  }
+
+  Future<void> _scheduleNextMonthRecap() async {
+    await _cancelPendingWhere(_isRecapMonthPayload);
+    final now = tz.TZDateTime.now(tz.local);
+    var fire = tz.TZDateTime(tz.local, now.year, now.month, 1, 8);
+    if (!fire.isAfter(now)) {
+      final next = DateTime(now.year, now.month + 1, 1);
+      fire = tz.TZDateTime(tz.local, next.year, next.month, 1, 8);
+    }
+    var period = RecapPeriod.month(year: fire.year, month: fire.month).previous;
+    if (fire.year == now.year && fire.month == now.month && fire.day == 1) {
+      if (!await _periodHasRecapActivity(period)) {
+        final next = DateTime(fire.year, fire.month + 1, 1);
+        fire = tz.TZDateTime(tz.local, next.year, next.month, 1, 8);
+        period = RecapPeriod.month(year: fire.year, month: fire.month).previous;
+      }
+    }
+    await _scheduleRecapNotification(
+      id: recapMonthNotificationIdFor(
+        DateTime(fire.year, fire.month, fire.day),
+      ),
+      fire: fire,
+      period: period,
+      title: _recapMonthTitle(),
+      body: _recapMonthBody(),
+    );
+  }
+
+  Future<void> _scheduleNextYearRecap() async {
+    await _cancelPendingWhere(_isRecapYearPayload);
+    final now = tz.TZDateTime.now(tz.local);
+    var fire = tz.TZDateTime(tz.local, now.year, 1, 1, 8);
+    if (!fire.isAfter(now)) {
+      fire = tz.TZDateTime(tz.local, now.year + 1, 1, 1, 8);
+    }
+    var period = RecapPeriod.year(year: fire.year - 1);
+    if (fire.year == now.year && fire.month == 1 && fire.day == 1) {
+      if (!await _periodHasRecapActivity(period)) {
+        fire = tz.TZDateTime(tz.local, now.year + 1, 1, 1, 8);
+        period = RecapPeriod.year(year: fire.year - 1);
+      }
+    }
+    await _scheduleRecapNotification(
+      id: recapYearNotificationIdFor(DateTime(fire.year, fire.month, fire.day)),
+      fire: fire,
+      period: period,
+      title: _recapYearTitle(),
+      body: _recapYearBody(),
+    );
+  }
+
+  Future<bool> _periodHasRecapActivity(RecapPeriod period) async {
+    try {
+      final stats = await RecapService().load(period);
+      return stats.hasShareableActivity;
+    } catch (e) {
+      debugPrint('Recap activity check failed: $e');
+      return true;
+    }
+  }
+
+  Future<void> _scheduleRecapNotification({
+    required int id,
+    required tz.TZDateTime fire,
+    required RecapPeriod period,
+    required String title,
+    required String body,
+  }) async {
+    final details = NotificationDetails(
+      android: AndroidNotificationDetails(
+        _recapChannelId,
+        'Recap',
+        channelDescription: 'Month and year recap reminders',
+        importance: Importance.high,
+        priority: Priority.high,
+        icon: 'notifications_24dp_fill',
+        playSound: true,
+        enableVibration: true,
+        enableLights: true,
+        ledColor: Colors.deepOrange,
+        ledOnMs: 500,
+        ledOffMs: 500,
+      ),
+      iOS: const DarwinNotificationDetails(
+        presentAlert: true,
+        presentBadge: true,
+        presentSound: true,
+      ),
+    );
+    await _flutterLocalNotificationsPlugin.zonedSchedule(
+      id: id,
+      title: title,
+      body: body,
+      scheduledDate: fire,
+      notificationDetails: details,
+      androidScheduleMode: AndroidScheduleMode.exactAllowWhileIdle,
+      payload: period.payload,
+    );
+  }
+
+  String _recapMonthTitle() {
+    final context = NavigationService.navigatorKey.currentContext;
+    if (context != null && context.mounted) {
+      final l10n = AppLocalizations.of(context);
+      if (l10n != null) return l10n.recap_ready_title_month;
+    }
+    return 'Your month recap is ready';
+  }
+
+  String _recapMonthBody() {
+    final context = NavigationService.navigatorKey.currentContext;
+    if (context != null && context.mounted) {
+      final l10n = AppLocalizations.of(context);
+      if (l10n != null) return l10n.recap_ready_body_month;
+    }
+    return 'See how you read and learned last month.';
+  }
+
+  String _recapYearTitle() {
+    final context = NavigationService.navigatorKey.currentContext;
+    if (context != null && context.mounted) {
+      final l10n = AppLocalizations.of(context);
+      if (l10n != null) return l10n.recap_ready_title_year;
+    }
+    return 'Your year recap is ready';
+  }
+
+  String _recapYearBody() {
+    final context = NavigationService.navigatorKey.currentContext;
+    if (context != null && context.mounted) {
+      final l10n = AppLocalizations.of(context);
+      if (l10n != null) return l10n.recap_ready_body_year;
+    }
+    return 'See how you read and learned last year.';
+  }
+
   Future<void> cancelReadingPlanReminders() async {
     try {
       await cancelSequentialReadingPlanReminders();
@@ -1005,6 +1172,15 @@ class NotificationService {
     return payload == dailyQuizPayload ||
         (payload?.startsWith('daily_quiz') ?? false);
   }
+
+  bool _isRecapMonthPayload(String? payload) =>
+      payload?.startsWith('recap_month:') ?? false;
+
+  bool _isRecapYearPayload(String? payload) =>
+      payload?.startsWith('recap_year:') ?? false;
+
+  bool _isRecapPayload(String? payload) =>
+      _isRecapMonthPayload(payload) || _isRecapYearPayload(payload);
 
   bool _isReadingPlanPayload(String? payload) {
     return payload == readingPlanPayload ||
@@ -1142,6 +1318,12 @@ class NotificationService {
           _handleNamedRouteTap('/daily-quiz');
           return;
         }
+        final recapArgs = RecapLaunchArgs.fromPayload(payload);
+        if (recapArgs != null) {
+          NotificationService()._pendingNamedRouteArgs = recapArgs;
+          _handleNamedRouteTap('/recap', arguments: recapArgs);
+          return;
+        }
         if (payload == readingPlanPayload ||
             payload.startsWith('reading_reminder')) {
           if (response.actionId == 'remind_later') {
@@ -1172,10 +1354,13 @@ class NotificationService {
     }
   }
 
-  static void _handleNamedRouteTap(String routeName) {
+  static void _handleNamedRouteTap(String routeName, {Object? arguments}) {
     try {
       final service = NotificationService();
       service._pendingNamedRoute = routeName;
+      if (arguments != null) {
+        service._pendingNamedRouteArgs = arguments;
+      }
       if (!service._readyForNamedRoutes) {
         return;
       }
@@ -1187,24 +1372,31 @@ class NotificationService {
         return;
       }
 
+      final routeArgs = arguments ?? service._pendingNamedRouteArgs;
       final navigator = NavigationService.navigator;
       if (navigator != null) {
         service._pendingNamedRoute = null;
+        service._pendingNamedRouteArgs = null;
         service._lastNamedRouteNav = now;
-        navigator.pushNamed(routeName);
+        navigator.pushNamed(routeName, arguments: routeArgs);
         return;
       }
       final context = NavigationService.navigatorKey.currentContext;
       if (context != null) {
         service._pendingNamedRoute = null;
+        service._pendingNamedRouteArgs = null;
         service._lastNamedRouteNav = now;
-        Navigator.of(context).pushNamed(routeName);
+        Navigator.of(context).pushNamed(routeName, arguments: routeArgs);
         return;
       }
       if (NavigationService.navigatorKey.currentState != null) {
         service._pendingNamedRoute = null;
+        service._pendingNamedRouteArgs = null;
         service._lastNamedRouteNav = now;
-        NavigationService.navigatorKey.currentState!.pushNamed(routeName);
+        NavigationService.navigatorKey.currentState!.pushNamed(
+          routeName,
+          arguments: routeArgs,
+        );
         return;
       }
     } catch (e) {
@@ -1642,7 +1834,8 @@ class NotificationService {
     return payload == dailyQuizPayload ||
         payload.startsWith('daily_quiz') ||
         payload == readingPlanPayload ||
-        payload.startsWith('reading_reminder');
+        payload.startsWith('reading_reminder') ||
+        _isRecapPayload(payload);
   }
 
   void openFromInbox(String? payload) {

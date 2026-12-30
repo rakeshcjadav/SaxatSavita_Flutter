@@ -2319,4 +2319,286 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get notifications_empty => 'No recent notifications';
+
+  @override
+  String get recap => 'Recap';
+
+  @override
+  String get recap_month => 'Month recap';
+
+  @override
+  String get recap_year => 'Year recap';
+
+  @override
+  String get recap_month_tab => 'Month';
+
+  @override
+  String get recap_year_tab => 'Year';
+
+  @override
+  String get recap_empty => 'No activity in this period';
+
+  @override
+  String get recap_empty_hint =>
+      'Read a kiran or take a quiz, then come back to see your recap.';
+
+  @override
+  String get recap_reading => 'Reading';
+
+  @override
+  String get recap_sessions => 'Sessions';
+
+  @override
+  String get recap_minutes => 'Minutes';
+
+  @override
+  String get recap_unique_kirans => 'Kirans read';
+
+  @override
+  String get recap_days_read => 'Days read';
+
+  @override
+  String get recap_longest_streak => 'Longest streak';
+
+  @override
+  String get recap_highlights => 'Highlights';
+
+  @override
+  String get recap_most_read_kiran => 'Most-read kiran';
+
+  @override
+  String get recap_top_part => 'Top part';
+
+  @override
+  String get recap_top_time => 'Favourite time';
+
+  @override
+  String get recap_daily_quiz => 'Daily quiz';
+
+  @override
+  String get recap_daily_quiz_days => 'Quiz days';
+
+  @override
+  String get recap_daily_quiz_average => 'Average score';
+
+  @override
+  String get recap_daily_quiz_points => 'Quiz points';
+
+  @override
+  String get recap_daily_quiz_streak => 'Best quiz streak';
+
+  @override
+  String get recap_kiran_quiz => 'Kiran quizzes';
+
+  @override
+  String get recap_kiran_quizzes => 'Quizzes completed';
+
+  @override
+  String get recap_kiran_quiz_points => 'Kiran quiz points';
+
+  @override
+  String get recap_plan_goal_days => 'Plan goal days';
+
+  @override
+  String get recap_suvichars => 'Suvichars saved';
+
+  @override
+  String get recap_chart_title => 'Daily reading minutes';
+
+  @override
+  String get recap_share => 'Share recap';
+
+  @override
+  String get recap_save => 'Save image';
+
+  @override
+  String get recap_share_text => 'My Sakshat Savita recap';
+
+  @override
+  String get recap_ready_title_month => 'Your month recap is ready';
+
+  @override
+  String get recap_ready_title_year => 'Your year recap is ready';
+
+  @override
+  String get recap_ready_body_month =>
+      'See how you read and learned last month.';
+
+  @override
+  String get recap_ready_body_year => 'See how you read and learned last year.';
+
+  @override
+  String get recap_dashboard_title => 'Your recap is ready';
+
+  @override
+  String get recap_dashboard_body => 'Open your latest month or year recap.';
+
+  @override
+  String get recap_open => 'Open recap';
+
+  @override
+  String recap_part_label(int part) {
+    return 'Part $part';
+  }
+
+  @override
+  String get recap_time_morning => 'Morning';
+
+  @override
+  String get recap_time_afternoon => 'Afternoon';
+
+  @override
+  String get recap_time_evening => 'Evening';
+
+  @override
+  String get recap_time_night => 'Night';
+
+  @override
+  String recap_share_kirans(int count) {
+    return '$count kirans';
+  }
+
+  @override
+  String recap_share_minutes(int count) {
+    return '$count minutes';
+  }
+
+  @override
+  String recap_share_streak(int count) {
+    return '$count day streak';
+  }
+
+  @override
+  String recap_share_quiz_days(int count) {
+    return '$count quiz days';
+  }
+
+  @override
+  String get recap_year_hero_title => 'Your year of reading';
+
+  @override
+  String get recap_year_hero_subtitle => 'A year with Sakshat Savita';
+
+  @override
+  String get recap_style_title => 'Your reading style';
+
+  @override
+  String get recap_style_morning => 'You are a morning reader';
+
+  @override
+  String get recap_style_afternoon => 'You are an afternoon reader';
+
+  @override
+  String get recap_style_evening => 'You are an evening reader';
+
+  @override
+  String get recap_style_night => 'You are a night reader';
+
+  @override
+  String recap_style_explorer(int count) {
+    return 'You explored $count kirans this year';
+  }
+
+  @override
+  String recap_style_steady(int count) {
+    return 'You came back on $count days';
+  }
+
+  @override
+  String get recap_featured_kiran => 'The kiran you returned to';
+
+  @override
+  String recap_returned_times(int count) {
+    return 'Read $count times';
+  }
+
+  @override
+  String recap_kiran_place(String place) {
+    return 'Spoken in $place';
+  }
+
+  @override
+  String get recap_top_kirans => 'Kirans that stayed with you';
+
+  @override
+  String get recap_parts_journey => 'Parts you walked through';
+
+  @override
+  String get recap_year_journey => 'Your year in months';
+
+  @override
+  String get recap_best_month => 'Strongest month';
+
+  @override
+  String get recap_avg_session => 'Average sitting';
+
+  @override
+  String get recap_first_kiran => 'First kiran this year';
+
+  @override
+  String get recap_last_kiran => 'Latest kiran this year';
+
+  @override
+  String recap_parts_explored(int count) {
+    return '$count parts';
+  }
+
+  @override
+  String get recap_image_saved => 'Recap image saved to gallery';
+
+  @override
+  String get recap_month_hero_title => 'Your month of reading';
+
+  @override
+  String recap_style_explorer_month(int count) {
+    return 'You explored $count kirans this month';
+  }
+
+  @override
+  String get recap_month_journey => 'Your month in days';
+
+  @override
+  String get recap_best_day => 'Strongest day';
+
+  @override
+  String get recap_first_kiran_month => 'First kiran this month';
+
+  @override
+  String get recap_last_kiran_month => 'Latest kiran this month';
+
+  @override
+  String get recap_mood_january => 'A new year of reading';
+
+  @override
+  String get recap_mood_february => 'Quiet winter reading';
+
+  @override
+  String get recap_mood_march => 'Reading into spring';
+
+  @override
+  String get recap_mood_april => 'A month of fresh starts';
+
+  @override
+  String get recap_mood_may => 'Summer reading days';
+
+  @override
+  String get recap_mood_june => 'Monsoon begins';
+
+  @override
+  String get recap_mood_july => 'Reading through the rains';
+
+  @override
+  String get recap_mood_august => 'A month of devotion';
+
+  @override
+  String get recap_mood_september => 'Early autumn reading';
+
+  @override
+  String get recap_mood_october => 'Festival lights and reading';
+
+  @override
+  String get recap_mood_november => 'Reading in Diwali glow';
+
+  @override
+  String get recap_mood_december => 'Closing the year with kirans';
 }

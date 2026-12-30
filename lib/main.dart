@@ -25,6 +25,8 @@ import 'package:saxatsavita_flutter/pages/quotes_image_generator_page.dart';
 import 'package:saxatsavita_flutter/pages/saved_suvichars_page.dart';
 import 'package:saxatsavita_flutter/pages/profile_page.dart';
 import 'package:saxatsavita_flutter/pages/dashboard_page.dart';
+import 'package:saxatsavita_flutter/pages/recap_page.dart';
+import 'package:saxatsavita_flutter/models/recap_model.dart';
 import 'package:saxatsavita_flutter/pages/daily_quiz_page.dart';
 import 'package:saxatsavita_flutter/pages/daily_quiz_leaderboard_page.dart';
 import 'package:saxatsavita_flutter/pages/main_navigation.dart';
@@ -131,6 +133,13 @@ Future<void> _initializeDeferredServices() async {
     print('Daily quiz reminder scheduled');
   } catch (e) {
     print('Daily quiz reminder initialization error: $e');
+  }
+
+  try {
+    await NotificationService().ensureRecapNotificationsScheduled();
+    print('Recap notifications scheduled');
+  } catch (e) {
+    print('Recap notification initialization error: $e');
   }
 
   try {
@@ -365,6 +374,16 @@ class SakshatSavitaApp extends StatelessWidget {
             '/notelist': (context) => const NoteListPage(),
             '/bookmarks': (context) => const BookmarksPage(partNumber: 1),
             '/readinghistory': (context) => const ReadingHistoryPage(),
+            '/recap': (context) {
+              final args = ModalRoute.of(context)?.settings.arguments;
+              RecapLaunchArgs? launchArgs;
+              if (args is RecapLaunchArgs) {
+                launchArgs = args;
+              } else if (args is String) {
+                launchArgs = RecapLaunchArgs.fromPayload(args);
+              }
+              return RecapPage(launchArgs: launchArgs);
+            },
             '/reading_plans': (context) => const ReadingPlanPage(),
             '/readingplan': (context) => const ReadingPlanPage(),
             '/daily-quiz': (context) => const DailyQuizPage(),
